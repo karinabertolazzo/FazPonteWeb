@@ -1,0 +1,148 @@
+
+.ongs-page {
+  min-height: 70vh;
+  background: #faf9fc;
+}
+
+.ongs-header {
+  padding: 65px 7%;
+  background: linear-gradient(110deg, #fff8f1, #f3eafa);
+  text-align: center;
+}
+
+.ongs-header > span {
+  color: #f28a32;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.ongs-header h1 {
+  margin: 15px 0 10px;
+  color: #43236f;
+  font-family: 'Poppins', sans-serif;
+  font-size: 38px;
+}
+
+.ongs-header p {
+  color: #777286;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.ongs-list {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 55px 7%;
+}
+
+.ongs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.ong-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #eee4f7;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 5px 18px rgba(67, 35, 111, 0.07);
+}
+
+.ong-card-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  background: #f7f0fc;
+}
+
+.ong-card-logo img {
+  max-width: 120px;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+.ong-card-logo > span {
+  color: #6336a5;
+  font-size: 55px;
+  font-weight: 800;
+}
+
+.ong-card-content {
+  flex: 1;
+  padding: 22px 20px;
+}
+
+.ong-card-content h2 {
+  margin: 0 0 12px;
+  color: #43236f;
+  font-family: 'Poppins', sans-serif;
+  font-size: 19px;
+}
+
+.ong-card-content > p {
+  color: #777286;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ong-address {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 20px;
+  color: #625a70;
+  font-size: 13px;
+}
+
+.ong-address strong {
+  color: #43236f;
+}
+
+.ong-card-footer {
+  padding: 0 20px 20px;
+}
+
+.ong-card-footer a {
+  display: block;
+  padding: 13px;
+  border-radius: 9px;
+  background: #6336a5;
+  color: #ffffff;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.ong-card-footer a:hover {
+  background: #43236f;
+}
+
+@media (max-width: 950px) {
+  .ongs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .ongs-header {
+    padding: 50px 20px;
+  }
+
+  .ongs-header h1 {
+    font-size: 30px;
+  }
+
+  .ongs-list {
+    padding: 35px 20px;
+  }
+
+  .ongs-grid {
+    grid-template-columns: 1fr;
+  }
+}

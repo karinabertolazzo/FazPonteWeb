@@ -1,0 +1,67 @@
+
+.campaigns-page {
+  min-height: 70vh;
+  background: #faf9fc;
+}
+
+.campaigns-header {
+  padding: 65px 7%;
+  background: linear-gradient(110deg, #fff8f1, #f3eafa);
+  text-align: center;
+}
+
+.campaigns-header > span {
+  color: #f28a32;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.campaigns-header h1 {
+  margin: 15px 0 10px;
+  color: #43236f;
+  font-family: 'Poppins', sans-serif;
+  font-size: 38px;
+}
+
+.campaigns-header p {
+  color: #777286;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.campaigns-list {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 55px 7%;
+}
+
+.campaigns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+@media (max-width: 950px) {
+  .campaigns-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .campaigns-header {
+    padding: 50px 20px;
+  }
+
+  .campaigns-header h1 {
+    font-size: 30px;
+  }
+
+  .campaigns-list {
+    padding: 35px 20px;
+  }
+
+  .campaigns-grid {
+    grid-template-columns: 1fr;
+  }
+}
