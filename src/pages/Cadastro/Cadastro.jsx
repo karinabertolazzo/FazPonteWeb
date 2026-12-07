@@ -1,4 +1,3 @@
-
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
@@ -350,12 +349,15 @@ function Cadastro() {
     }
   }
 
-  function campoONG(nome, titulo, placeholder, tipo = 'text', obrigatorio = true) {
+  function campoONG(nome, titulo, placeholder, tipo = 'text', obrigatorio = true, largo = false) {
     const mensagemErro = errosCampos[nome]
 
     return (
-      <div className="register-field" key={nome}>
-        <label htmlFor={nome}>{titulo}</label>
+      <div className={largo ? 'cad-field cad-field--full' : 'cad-field'} key={nome}>
+        <label className="cad-label" htmlFor={nome}>
+          {titulo}
+          {!obrigatorio && <span className="cad-optional">opcional</span>}
+        </label>
         <input
           ref={(element) => {
             camposRefs.current[nome] = element
@@ -368,19 +370,19 @@ function Cadastro() {
           placeholder={placeholder}
           required={obrigatorio}
           aria-invalid={Boolean(mensagemErro)}
-          className={mensagemErro ? 'field-invalid' : ''}
+          className={mensagemErro ? 'cad-input cad-input--invalid' : 'cad-input'}
         />
 
         {nome === 'cep' && consultandoCEP && (
-          <small>Consultando CEP...</small>
+          <small className="cad-hint">Consultando CEP...</small>
         )}
 
         {mensagemErro && (
-          <small className="field-error-message">{mensagemErro}</small>
+          <small className="cad-field-error">{mensagemErro}</small>
         )}
 
         {nome === 'cep' && erroCEP && !mensagemErro && (
-          <small className="field-error-message">{erroCEP}</small>
+          <small className="cad-field-error">{erroCEP}</small>
         )}
       </div>
     )
@@ -390,8 +392,8 @@ function Cadastro() {
     const mensagemErro = errosCampos[nome]
 
     return (
-      <div className="register-field">
-        <label htmlFor={nome}>{titulo}</label>
+      <div className="cad-field">
+        <label className="cad-label" htmlFor={nome}>{titulo}</label>
         <input
           ref={(element) => {
             camposRefs.current[nome] = element
@@ -410,27 +412,60 @@ function Cadastro() {
           placeholder={placeholder}
           required
           aria-invalid={Boolean(mensagemErro)}
-          className={mensagemErro ? 'field-invalid' : ''}
+          className={mensagemErro ? 'cad-input cad-input--invalid' : 'cad-input'}
         />
 
         {mensagemErro && (
-          <small className="field-error-message">{mensagemErro}</small>
+          <small className="cad-field-error">{mensagemErro}</small>
         )}
       </div>
     )
   }
 
-  return (
-    <main className="register-page">
-      <section className="register-card">
-        <h1>Faça parte do FazPonte</h1>
-        <p>O amor faz a ponte. Escolha como deseja participar.</p>
+  const ehONG = tipoCadastro === 'ONG'
 
-        {tipoCadastro === 'AJUDANTE' ? (
-          <div className="register-options">
+  return (
+    <main className="cad-page">
+      <div className={ehONG ? 'cad-shell cad-shell--ong' : 'cad-shell'}>
+        {/* Lado escuro com a mensagem de boas-vindas */}
+        <aside className="cad-aside">
+          <Link to="/" className="cad-brand">
+            Faz<span>Ponte</span>
+          </Link>
+
+          <div className="cad-aside-body">
+            <p className="cad-eyebrow">Crie sua conta</p>
+            <h1 className="cad-title">
+              O amor faz <span>a ponte</span>
+            </h1>
+            <p className="cad-lead">
+              Escolha como deseja participar: ajudando campanhas perto de você
+              ou cadastrando a sua ONG.
+            </p>
+          </div>
+
+          <ul className="cad-points">
+            <li>Doe para quem precisa</li>
+            <li>Seja voluntário</li>
+            <li>Apadrinhe uma causa</li>
+          </ul>
+        </aside>
+
+        {/* Formulário */}
+        <section className="cad-card">
+          <p className="cad-eyebrow">Cadastro</p>
+          <h2 className="cad-card-title">
+            Faça parte do <span>FazPonte</span>
+          </h2>
+          <p className="cad-card-text">
+            O amor faz a ponte. Escolha como deseja participar.
+          </p>
+
+          <div className="cad-options" role="group" aria-label="Tipo de cadastro">
             <button
               type="button"
-              className="selected"
+              className={ehONG ? 'cad-option' : 'cad-option cad-option--selected'}
+              aria-pressed={!ehONG}
               onClick={() => mudarTipo('AJUDANTE')}
             >
               Quero ajudar
@@ -438,138 +473,156 @@ function Cadastro() {
 
             <button
               type="button"
+              className={ehONG ? 'cad-option cad-option--selected' : 'cad-option'}
+              aria-pressed={ehONG}
               onClick={() => mudarTipo('ONG')}
             >
               Sou uma ONG
             </button>
           </div>
-        ) : (
-          <>
-            <button
-              type="button"
-              className="back-register"
-              onClick={() => mudarTipo('AJUDANTE')}
-            >
-              ← Voltar para quem quer ajudar
-            </button>
 
-            <h2>Cadastro de ONG</h2>
-            <p>Preencha os dados da sua instituição.</p>
-          </>
-        )}
+          <form className="cad-form" onSubmit={cadastrar} noValidate>
+            {!ehONG ? (
+              <div className="cad-stack">
+                {campoAjudante(
+                  'nomeCompleto',
+                  'Nome completo',
+                  nomeCompleto,
+                  setNomeCompleto,
+                  'Digite seu nome completo'
+                )}
 
-        <form onSubmit={cadastrar} noValidate>
-          {tipoCadastro === 'AJUDANTE' ? (
-            <>
-              {campoAjudante(
-                'nomeCompleto',
-                'Nome completo',
-                nomeCompleto,
-                setNomeCompleto,
-                'Digite seu nome completo'
-              )}
+                {campoAjudante(
+                  'emailAcesso',
+                  'E-mail',
+                  emailAcesso,
+                  setEmailAcesso,
+                  'seuemail@exemplo.com',
+                  'email'
+                )}
 
-              {campoAjudante(
-                'emailAcesso',
-                'E-mail',
-                emailAcesso,
-                setEmailAcesso,
-                'seuemail@exemplo.com',
-                'email'
-              )}
+                {campoAjudante(
+                  'senha',
+                  'Senha',
+                  senha,
+                  setSenha,
+                  'Crie uma senha',
+                  'password'
+                )}
 
-              {campoAjudante(
-                'senha',
-                'Senha',
-                senha,
-                setSenha,
-                'Crie uma senha',
-                'password'
-              )}
-
-              {campoAjudante(
-                'confirmarSenha',
-                'Confirmar senha',
-                confirmarSenha,
-                setConfirmarSenha,
-                'Digite a senha novamente',
-                'password'
-              )}
-            </>
-          ) : (
-            <>
-              <h3>Dados da instituição</h3>
-
-              <div className="register-grid">
-                {campoONG('nome', 'Nome da ONG', 'Nome da instituição')}
-                {campoONG('cnpj', 'CNPJ', '00.000.000/0000-00', 'text', false)}
-                {campoONG('emailInstitucional', 'E-mail institucional', 'contato@ong.org.br', 'email')}
-                {campoONG('whatsapp', 'WhatsApp', '(00) 00000-0000')}
-              </div>
-
-              <div className="register-field">
-                <label htmlFor="descricao">Descrição da ONG</label>
-                <textarea
-                  ref={(element) => {
-                    camposRefs.current.descricao = element
-                  }}
-                  id="descricao"
-                  name="descricao"
-                  value={dadosONG.descricao}
-                  onChange={atualizarCampoONG}
-                  placeholder="Conte um pouco sobre a atuação da instituição"
-                  required
-                  aria-invalid={Boolean(errosCampos.descricao)}
-                  className={errosCampos.descricao ? 'field-invalid' : ''}
-                />
-                {errosCampos.descricao && (
-                  <small className="field-error-message">
-                    {errosCampos.descricao}
-                  </small>
+                {campoAjudante(
+                  'confirmarSenha',
+                  'Confirmar senha',
+                  confirmarSenha,
+                  setConfirmarSenha,
+                  'Digite a senha novamente',
+                  'password'
                 )}
               </div>
+            ) : (
+              <>
+                <div className="cad-ong-intro">
+                  <h3 className="cad-ong-title">Cadastro de ONG</h3>
+                  <p>Preencha os dados da sua instituição.</p>
+                </div>
 
-              <h3>Endereço</h3>
+                <div className="cad-section">
+                  <div className="cad-section-head">
+                    <span className="cad-step">01</span>
+                    <h3 className="cad-section-title">Dados da instituição</h3>
+                  </div>
 
-              <div className="register-grid">
-                {campoONG('cep', 'CEP', '00000-000')}
-                {campoONG('estado', 'Estado', 'Ex.: RJ')}
-                {campoONG('cidade', 'Cidade', 'Cidade')}
-                {campoONG('bairro', 'Bairro', 'Bairro')}
-                {campoONG('rua', 'Rua', 'Rua ou avenida')}
-                {campoONG('numero', 'Número', 'Número')}
-              </div>
+                  <div className="cad-grid">
+                    {campoONG('nome', 'Nome da ONG', 'Nome da instituição')}
+                    {campoONG('cnpj', 'CNPJ', '00.000.000/0000-00', 'text', false)}
+                    {campoONG('emailInstitucional', 'E-mail institucional', 'contato@ong.org.br', 'email')}
+                    {campoONG('whatsapp', 'WhatsApp', '(00) 00000-0000')}
 
-              {campoONG('complemento', 'Complemento', 'Sala, bloco, referência (opcional)', 'text', false)}
-              {campoONG('logoUrl', 'URL da logo', 'https://...', 'url', false)}
+                    <div className="cad-field cad-field--full">
+                      <label className="cad-label" htmlFor="descricao">
+                        Descrição da ONG
+                      </label>
+                      <textarea
+                        ref={(element) => {
+                          camposRefs.current.descricao = element
+                        }}
+                        id="descricao"
+                        name="descricao"
+                        value={dadosONG.descricao}
+                        onChange={atualizarCampoONG}
+                        placeholder="Conte um pouco sobre a atuação da instituição"
+                        required
+                        aria-invalid={Boolean(errosCampos.descricao)}
+                        className={
+                          errosCampos.descricao
+                            ? 'cad-input cad-textarea cad-input--invalid'
+                            : 'cad-input cad-textarea'
+                        }
+                      />
+                      {errosCampos.descricao && (
+                        <small className="cad-field-error">
+                          {errosCampos.descricao}
+                        </small>
+                      )}
+                    </div>
+                  </div>
+                </div>
 
-              <h3>Responsável e acesso</h3>
+                <div className="cad-section">
+                  <div className="cad-section-head">
+                    <span className="cad-step">02</span>
+                    <h3 className="cad-section-title">Endereço</h3>
+                  </div>
 
-              <div className="register-grid">
-                {campoONG('nomeResponsavel', 'Nome do responsável', 'Nome completo')}
-                {campoONG('emailAcesso', 'E-mail de acesso', 'E-mail para entrar na plataforma', 'email')}
-                {campoONG('senha', 'Senha', 'Crie uma senha', 'password')}
-                {campoONG('confirmarSenha', 'Confirmar senha', 'Digite novamente', 'password')}
-              </div>
-            </>
-          )}
+                  <div className="cad-grid">
+                    {campoONG('cep', 'CEP', '00000-000')}
+                    {campoONG('estado', 'Estado', 'Ex.: RJ')}
+                    {campoONG('cidade', 'Cidade', 'Cidade')}
+                    {campoONG('bairro', 'Bairro', 'Bairro')}
+                    {campoONG('rua', 'Rua', 'Rua ou avenida')}
+                    {campoONG('numero', 'Número', 'Número')}
+                    {campoONG('complemento', 'Complemento', 'Sala, bloco, referência', 'text', false, true)}
+                    {campoONG('logoUrl', 'URL da logo', 'https://...', 'url', false, true)}
+                  </div>
+                </div>
 
-          {erro && <p className="register-form-error">{erro}</p>}
-          {sucesso && <p className="register-success">{sucesso}</p>}
+                <div className="cad-section">
+                  <div className="cad-section-head">
+                    <span className="cad-step">03</span>
+                    <h3 className="cad-section-title">Responsável e acesso</h3>
+                  </div>
 
-          <button
-            type="submit"
-            className="register-submit"
-            disabled={carregando}
-          >
-            {carregando ? 'Criando sua conta...' : 'Criar minha conta'}
-          </button>
-        </form>
+                  <div className="cad-grid">
+                    {campoONG('nomeResponsavel', 'Nome do responsável', 'Nome completo')}
+                    {campoONG('emailAcesso', 'E-mail de acesso', 'E-mail para entrar na plataforma', 'email')}
+                    {campoONG('senha', 'Senha', 'Crie uma senha', 'password')}
+                    {campoONG('confirmarSenha', 'Confirmar senha', 'Digite novamente', 'password')}
+                  </div>
+                </div>
+              </>
+            )}
 
-        <p className="register-login">
-          Já tem uma conta? <Link to="/login">Entrar</Link>
-        </p>
-      </section>
+            {erro && (
+              <p className="cad-alert cad-alert--error" role="alert">
+                {erro}
+              </p>
+            )}
+            {sucesso && (
+              <p className="cad-alert cad-alert--success" role="status">
+                {sucesso}
+              </p>
+            )}
+
+            <button type="submit" className="cad-button" disabled={carregando}>
+              {carregando ? 'Criando sua conta...' : 'Criar minha conta'}
+            </button>
+          </form>
+
+          <p className="cad-login">
+            Já tem uma conta? <Link to="/login">Entrar</Link>
+          </p>
+        </section>
+      </div>
     </main>
   )
 }

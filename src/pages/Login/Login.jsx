@@ -1,11 +1,12 @@
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
+import './Login.css'
 
 function Login() {
   const [emailAcesso, setEmailAcesso] = useState('')
   const [senha, setSenha] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(false)
 
@@ -22,12 +23,12 @@ function Login() {
         senha,
       })
 
-     localStorage.setItem('token', resposta.data.token)
-localStorage.setItem('usuarioId', resposta.data.usuarioId)
+      localStorage.setItem('token', resposta.data.token)
+      localStorage.setItem('usuarioId', resposta.data.usuarioId)
 
-if (resposta.data.ongId) {
-  localStorage.setItem('ongId', resposta.data.ongId)
-}
+      if (resposta.data.ongId) {
+        localStorage.setItem('ongId', resposta.data.ongId)
+      }
 
       navigate('/')
     } catch (error) {
@@ -38,43 +39,99 @@ if (resposta.data.ongId) {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-card">
-        <h1>Entrar no FazPonte</h1>
-        <p>Que bom ter você de volta!</p>
+    <main className="lg-page">
+      <div className="lg-shell">
+        {/* Lado escuro com a mensagem de boas-vindas */}
+        <aside className="lg-aside">
+          <Link to="/" className="lg-brand">
+            Faz<span>Ponte</span>
+          </Link>
 
-        <form onSubmit={fazerLogin}>
-          <label htmlFor="emailAcesso">E-mail</label>
-          <input
-            id="emailAcesso"
-            type="email"
-            value={emailAcesso}
-            onChange={(event) => setEmailAcesso(event.target.value)}
-            placeholder="Seu e-mail"
-            required
-          />
+          <div className="lg-aside-body">
+            <p className="lg-eyebrow">Bem-vindo de volta</p>
+            <h1 className="lg-title">
+              Sua ponte para <span>fazer o bem</span>
+            </h1>
+            <p className="lg-lead">
+              Entre para acompanhar campanhas, doar, ser voluntário ou cuidar
+              das ações da sua ONG.
+            </p>
+          </div>
 
-          <label htmlFor="senha">Senha</label>
-          <input
-            id="senha"
-            type="password"
-            value={senha}
-            onChange={(event) => setSenha(event.target.value)}
-            placeholder="Sua senha"
-            required
-          />
+          <ul className="lg-points">
+            <li>Doe para quem precisa</li>
+            <li>Seja voluntário</li>
+            <li>Apadrinhe uma causa</li>
+          </ul>
+        </aside>
 
-          {erro && <p className="login-error">{erro}</p>}
+        {/* Formulário */}
+        <section className="lg-card">
+          <p className="lg-eyebrow">Acesse sua conta</p>
+          <h2 className="lg-card-title">
+            Entrar no <span>FazPonte</span>
+          </h2>
+          <p className="lg-card-text">Que bom ter você de volta!</p>
 
-          <button type="submit" disabled={carregando}>
-            {carregando ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
+          <form className="lg-form" onSubmit={fazerLogin}>
+            <div className="lg-field">
+              <label className="lg-label" htmlFor="emailAcesso">
+                E-mail
+              </label>
+              <input
+                className="lg-input"
+                id="emailAcesso"
+                type="email"
+                autoComplete="email"
+                value={emailAcesso}
+                onChange={(event) => setEmailAcesso(event.target.value)}
+                placeholder="Seu e-mail"
+                required
+              />
+            </div>
 
-        <p className="login-register">
-          Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
-        </p>
-      </section>
+            <div className="lg-field">
+              <label className="lg-label" htmlFor="senha">
+                Senha
+              </label>
+              <div className="lg-password">
+                <input
+                  className="lg-input"
+                  id="senha"
+                  type={mostrarSenha ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={senha}
+                  onChange={(event) => setSenha(event.target.value)}
+                  placeholder="Sua senha"
+                  required
+                />
+                <button
+                  type="button"
+                  className="lg-toggle"
+                  onClick={() => setMostrarSenha((atual) => !atual)}
+                  aria-pressed={mostrarSenha}
+                >
+                  {mostrarSenha ? 'Ocultar' : 'Mostrar'}
+                </button>
+              </div>
+            </div>
+
+            {erro && (
+              <p className="lg-error" role="alert">
+                {erro}
+              </p>
+            )}
+
+            <button className="lg-button" type="submit" disabled={carregando}>
+              {carregando ? 'Entrando...' : 'Entrar'}
+            </button>
+          </form>
+
+          <p className="lg-register">
+            Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
+          </p>
+        </section>
+      </div>
     </main>
   )
 }
