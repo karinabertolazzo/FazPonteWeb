@@ -17,7 +17,7 @@ import './Campanhas.css'
 const IMAGEM_PADRAO =
   'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&h=550&fit=crop'
 
-// "Explore por causa" agora filtra pelo tipo da campanha (enum do back).
+// "Explore por causa" filtra pelo tipo da campanha (enum do backend).
 const CAUSAS_EXPLORAR = Object.entries(CATEGORIAS).map(
   ([valor, label]) => ({ valor, label })
 )
@@ -25,7 +25,9 @@ const CAUSAS_EXPLORAR = Object.entries(CATEGORIAS).map(
 function normalizarCampanhaApi(item, index) {
   const participacao = normalizarTipoParticipacao(item.tipoParticipacao)
 
-  const cidadeEstado = [item.cidade, item.estado].filter(Boolean).join(', ')
+  const cidadeEstado = [item.cidade, item.estado]
+    .filter(Boolean)
+    .join(', ')
 
   return {
     id: item.id != null ? String(item.id) : `sem-id-${index}`,
@@ -40,7 +42,7 @@ function normalizarCampanhaApi(item, index) {
     tipoLabel: participacao.label,
 
     local: formatarLocal(item),
-    cidade: cidadeEstado, // usado no filtro por cidade
+    cidade: cidadeEstado,
 
     periodo: formatarPeriodo(item),
     prazoDias: diasRestantes(item.dataFim),
@@ -78,7 +80,10 @@ function Campanhas() {
       return 'VOLUNTARIADO'
     }
 
-    if (paramTipo === 'DOACOES_E_VOLUNTARIADO' || paramTipo === 'AMBOS') {
+    if (
+      paramTipo === 'DOACOES_E_VOLUNTARIADO' ||
+      paramTipo === 'AMBOS'
+    ) {
       return 'DOACOES_E_VOLUNTARIADO'
     }
 
@@ -89,7 +94,10 @@ function Campanhas() {
     () => searchParams.get('cidade') || ''
   )
 
-  const [causaFiltro, setCausaFiltro] = useState('')
+  const [causaFiltro, setCausaFiltro] = useState(
+    () => searchParams.get('categoria') || ''
+  )
+
   const [limiteVisivel, setLimiteVisivel] = useState(12)
 
   const [titulosAlternados, setTitulosAlternados] = useState({
@@ -106,6 +114,7 @@ function Campanhas() {
     }))
   }
 
+  // Busca as campanhas na API.
   useEffect(() => {
     let ativo = true
 
@@ -115,6 +124,7 @@ function Campanhas() {
         setErro('')
 
         const resposta = await api.get('/campanhas')
+
         const listaApi = Array.isArray(resposta.data)
           ? resposta.data
           : []
@@ -128,12 +138,16 @@ function Campanhas() {
         )
 
         setCampanhas(
-          ativas.map((item, idx) => normalizarCampanhaApi(item, idx))
+          ativas.map((item, idx) =>
+            normalizarCampanhaApi(item, idx)
+          )
         )
       } catch (error) {
         if (ativo) {
           setCampanhas([])
-          setErro('Não foi possível carregar as campanhas no momento.')
+          setErro(
+            'Não foi possível carregar as campanhas no momento.'
+          )
         }
       } finally {
         if (ativo) {
@@ -149,11 +163,35 @@ function Campanhas() {
     }
   }, [])
 
+  // Desce automaticamente até a lista quando a página recebe filtros pela URL.
+  useEffect(() => {
+    const temFiltroNaUrl =
+      searchParams.has('busca') ||
+      searchParams.has('cidade') ||
+      searchParams.has('tipo') ||
+      searchParams.has('categoria')
+
+    if (!temFiltroNaUrl || carregando) return
+
+    const timer = setTimeout(() => {
+      document
+        .getElementById('todas-as-campanhas')
+        ?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        })
+    }, 200)
+
+    return () => clearTimeout(timer)
+  }, [searchParams, carregando])
+
   const totalAbertas = campanhas.length
 
   const terminandoEmBreve = useMemo(() => {
     return [...campanhas]
-      .filter((c) => c.prazoDias != null && c.prazoDias >= 0)
+      .filter(
+        (c) => c.prazoDias != null && c.prazoDias >= 0
+      )
       .sort((a, b) => a.prazoDias - b.prazoDias)
       .slice(0, 3)
   }, [campanhas])
@@ -171,7 +209,10 @@ function Campanhas() {
         return false
       }
 
-      if (causaFiltro && c.categoriaChave !== causaFiltro) {
+      if (
+        causaFiltro &&
+        c.categoriaChave !== causaFiltro
+      ) {
         return false
       }
 
@@ -210,10 +251,15 @@ function Campanhas() {
   )
 
   function handleSelecionarCausa(causa) {
-    setCausaFiltro((prev) => (prev === causa ? '' : causa))
+    setCausaFiltro((prev) =>
+      prev === causa ? '' : causa
+    )
+
     setLimiteVisivel(12)
 
-    const alvo = document.getElementById('todas-as-campanhas')
+    const alvo = document.getElementById(
+      'todas-as-campanhas'
+    )
 
     if (alvo) {
       alvo.scrollIntoView({
@@ -239,7 +285,9 @@ function Campanhas() {
               </span>
 
               <h1
-                className={titulosAlternados.hero ? 'is-toggled' : ''}
+                className={
+                  titulosAlternados.hero ? 'is-toggled' : ''
+                }
                 onMouseEnter={() => alternarTitulo('hero')}
                 style={{ cursor: 'pointer' }}
               >
@@ -335,7 +383,9 @@ function Campanhas() {
               <button
                 type="button"
                 className={`campanhas-pill ${
-                  tipoFiltro === 'VOLUNTARIADO' ? 'is-active' : ''
+                  tipoFiltro === 'VOLUNTARIADO'
+                    ? 'is-active'
+                    : ''
                 }`}
                 onClick={() =>
                   setTipoFiltro((prev) =>
@@ -393,7 +443,10 @@ function Campanhas() {
                 <option value="">Causa</option>
 
                 {CAUSAS_EXPLORAR.map((causa) => (
-                  <option key={causa.valor} value={causa.valor}>
+                  <option
+                    key={causa.valor}
+                    value={causa.valor}
+                  >
                     {causa.label}
                   </option>
                 ))}
@@ -420,9 +473,13 @@ function Campanhas() {
 
                 <h2
                   className={
-                    titulosAlternados.destaque ? 'is-toggled' : ''
+                    titulosAlternados.destaque
+                      ? 'is-toggled'
+                      : ''
                   }
-                  onMouseEnter={() => alternarTitulo('destaque')}
+                  onMouseEnter={() =>
+                    alternarTitulo('destaque')
+                  }
                   style={{ cursor: 'pointer' }}
                 >
                   {campanhaDestaque.titulo}
@@ -589,9 +646,13 @@ function Campanhas() {
                   key={causa.valor}
                   type="button"
                   className={`campanha-cause-btn ${
-                    causaFiltro === causa.valor ? 'is-selected' : ''
+                    causaFiltro === causa.valor
+                      ? 'is-selected'
+                      : ''
                   }`}
-                  onClick={() => handleSelecionarCausa(causa.valor)}
+                  onClick={() =>
+                    handleSelecionarCausa(causa.valor)
+                  }
                 >
                   {causa.label.toUpperCase()}
                 </button>
