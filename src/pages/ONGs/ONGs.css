@@ -13,12 +13,11 @@
 /* 1. TOPO: QUEM FAZ A DIFERENÇA. */
 
 .ongs-hero {
-  padding: 54px 7% 22px;
+  padding: 52px 7% 24px;
 }
 
 .ongs-hero-inner {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .ongs-eyebrow {
@@ -34,9 +33,9 @@
 .ongs-hero-inner h1 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-weight: 900;
-  font-size: clamp(3.3rem, 6vw, 5.2rem);
-  line-height: 0.92;
-  letter-spacing: 0.4px;
+  font-size: clamp(3.4rem, 6.2vw, 5.7rem);
+  line-height: 0.93;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
   color: #191919;
   margin: 0 0 26px;
@@ -165,12 +164,11 @@
 /* 2. ONG EM DESTAQUE (LARANJA VIBRANTE) */
 
 .ongs-featured-section {
-  padding: 16px 7% 46px;
+  padding: 18px 7% 52px;
 }
 
 .ongs-featured-card {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
   border-radius: 22px;
@@ -297,9 +295,8 @@
 /* 3. GRADE TODAS AS ONGS */
 
 .ongs-list-section {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 14px 7% 72px;
+  width: 100%;
+  padding: 24px 7% 72px;
 }
 
 .ongs-list-header {
@@ -526,12 +523,11 @@
 .ongs-cta-banner {
   background: #f07832;
   color: #ffffff;
-  padding: 58px 7%;
+  padding: 64px 7%;
 }
 
 .ongs-cta-inner {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -594,6 +590,24 @@
 
   .ongs-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .ongs-hero {
+    padding: 44px 6% 24px;
+  }
+
+  .ongs-featured-section {
+    padding: 16px 6% 44px;
+  }
+
+  .ongs-list-section {
+    padding: 20px 6% 56px;
+  }
+
+  .ongs-cta-banner {
+    padding: 52px 6%;
   }
 }
 

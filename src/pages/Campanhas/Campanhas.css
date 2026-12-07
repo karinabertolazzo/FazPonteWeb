@@ -13,15 +13,14 @@
 /* 1. HERO + CARD TERMINANDO EM BREVE */
 
 .campanhas-hero {
-  padding: 54px 7% 26px;
+  padding: 52px 7% 32px;
 }
 
 .campanhas-hero-grid {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  gap: 36px;
+  gap: 44px;
   align-items: center;
 }
 
@@ -35,12 +34,16 @@
   margin-bottom: 14px;
 }
 
+.campanhas-hero-copy {
+  max-width: 570px;
+}
+
 .campanhas-hero-copy h1 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-weight: 900;
-  font-size: clamp(3.3rem, 6vw, 5.3rem);
-  line-height: 0.92;
-  letter-spacing: 0.4px;
+  font-size: clamp(3.4rem, 6.2vw, 5.7rem);
+  line-height: 0.93;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
   color: #191919;
   margin: 0;
@@ -174,8 +177,7 @@
 }
 
 .campanhas-filter-inner {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -256,13 +258,12 @@
 /* 3. BANNER CAMPANHA EM DESTAQUE */
 
 .campanhas-featured-section {
-  padding: 8px 7% 44px;
+  padding: 12px 7% 52px;
 }
 
 .campanhas-featured-banner {
   position: relative;
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   min-height: 390px;
   border-radius: 22px;
   overflow: hidden;
@@ -384,9 +385,8 @@
 /* 4. GRADE TODAS AS CAMPANHAS */
 
 .campanhas-list-section {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 18px 7% 72px;
+  width: 100%;
+  padding: 24px 7% 72px;
 }
 
 .campanhas-section-header {
@@ -594,12 +594,11 @@
 .campanhas-causes-section {
   background: #f07832;
   color: #ffffff;
-  padding: 62px 7% 72px;
+  padding: 64px 7% 72px;
 }
 
 .campanhas-causes-inner {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .campanhas-causes-inner h2 {
@@ -668,8 +667,29 @@
 }
 
 @media (max-width: 900px) {
+  .campanhas-hero {
+    padding: 44px 6% 24px;
+  }
+
+  .campanhas-filter-bar {
+    padding: 16px 6% 28px;
+  }
+
+  .campanhas-featured-section {
+    padding: 8px 6% 40px;
+  }
+
+  .campanhas-list-section {
+    padding: 20px 6% 56px;
+  }
+
+  .campanhas-causes-section {
+    padding: 52px 6% 60px;
+  }
+
   .campanhas-hero-grid {
     grid-template-columns: 1fr;
+    gap: 28px;
   }
 }
 

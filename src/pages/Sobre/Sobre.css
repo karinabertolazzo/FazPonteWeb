@@ -25,10 +25,14 @@
 .sobre-hero {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  gap: 50px;
+  gap: 44px;
   align-items: center;
-  padding: 85px 7%;
+  padding: 52px 7% 56px;
   background: #f8f7f3;
+}
+
+.sobre-hero-content {
+  max-width: 570px;
 }
 
 .sobre-hero-content h1,
@@ -37,18 +41,28 @@
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  line-height: 0.94;
+  line-height: 0.93;
+  transition: color 0.25s ease;
 }
 
 .sobre-hero-content h1 {
   color: #1e1e1e;
-  font-size: clamp(3.6rem, 6.5vw, 6.2rem);
+  font-size: clamp(3.4rem, 6.2vw, 5.7rem);
   margin: 0 0 24px;
 }
 
 .sobre-hero-content h1 span,
 .stories-heading h2 span {
   color: #f07832;
+  transition: color 0.25s ease, -webkit-text-stroke-color 0.25s ease;
+}
+
+.sobre-hero-content h1.is-toggled {
+  color: #f07832;
+}
+
+.sobre-hero-content h1.is-toggled span {
+  color: #1e1e1e;
 }
 
 .sobre-hero-content > p {
@@ -161,7 +175,7 @@
 
 .sobre-causes {
   background: #f07832;
-  padding: 55px 7%;
+  padding: 64px 7%;
 }
 
 .causes-photo {
@@ -217,11 +231,22 @@
   color: #ffffff;
   margin: 0;
   letter-spacing: 0.8px;
+  transition: color 0.25s ease;
 }
 
 .causes-overlay h2 span {
   color: transparent;
   -webkit-text-stroke: 1.5px #ffffff;
+  transition: color 0.25s ease, -webkit-text-stroke-color 0.25s ease;
+}
+
+.causes-overlay h2.is-toggled {
+  color: #f07832;
+}
+
+.causes-overlay h2.is-toggled span {
+  color: #ffffff;
+  -webkit-text-stroke: 0;
 }
 
 .causes-caption {
@@ -243,7 +268,7 @@
 /* SEÇÃO HISTÓRIAS */
 
 .sobre-stories {
-  padding: 80px 3%;
+  padding: 68px 7% 78px;
   background: #f5f4ef;
 }
 
@@ -258,6 +283,14 @@
   color: #1e1e1e;
   margin: 0 0 10px;
   letter-spacing: 0.5px;
+}
+
+.stories-heading h2.is-toggled {
+  color: #f07832;
+}
+
+.stories-heading h2.is-toggled span {
+  color: #1e1e1e;
 }
 
 .stories-heading > p {
@@ -381,7 +414,15 @@
 @media (max-width: 900px) {
   .sobre-hero {
     grid-template-columns: 1fr;
-    padding: 65px 6%;
+    padding: 44px 6% 48px;
+  }
+
+  .sobre-causes {
+    padding: 52px 6%;
+  }
+
+  .sobre-stories {
+    padding: 56px 6% 64px;
   }
 
   .sobre-impact {
@@ -426,6 +467,12 @@
 /* REDUZ MOVIMENTO PARA QUEM PREFERE ANIMAÇÕES MENORES */
 
 @media (prefers-reduced-motion: reduce) {
+  .sobre-hero-content h1,
+  .sobre-hero-content h1 span,
+  .causes-overlay h2,
+  .causes-overlay h2 span,
+  .stories-heading h2,
+  .stories-heading h2 span,
   .story-tile,
   .story-caption-box {
     transition: none;

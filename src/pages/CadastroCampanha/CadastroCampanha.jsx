@@ -1,7 +1,43 @@
-
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
+import Header from '../../components/Header/Header'
+import Footer from '../../components/Footer/Footer'
+import './CadastroCampanha.css'
+
+const TIPOS_CAMPANHA = [
+  { valor: 'APADRINHAMENTO_NATAL', rotulo: 'Apadrinhamento de Natal' },
+  { valor: 'QUENTINHAS_SOLIDARIAS', rotulo: 'Quentinhas solidárias' },
+  { valor: 'ARRECADACAO_ROUPAS', rotulo: 'Arrecadação de roupas' },
+  { valor: 'ARRECADACAO_ALIMENTOS', rotulo: 'Arrecadação de alimentos' },
+  { valor: 'CAMPANHA_DOACOES', rotulo: 'Campanha de doações' },
+  { valor: 'OUTRAS_ACOES_SOCIAIS', rotulo: 'Outras ações sociais' },
+]
+
+const TIPOS_PARTICIPACAO = [
+  { valor: 'DOACAO', rotulo: 'Doação', selo: 'Doações' },
+  { valor: 'VOLUNTARIADO', rotulo: 'Voluntariado', selo: 'Voluntariado' },
+  { valor: 'AMBOS', rotulo: 'Doação e voluntariado', selo: 'Doações e voluntariado' },
+]
+
+const MODALIDADES = [
+  { valor: 'CONTINUA', rotulo: 'Campanha contínua' },
+  { valor: 'EVENTO_UM_DIA', rotulo: 'Evento de um dia' },
+  { valor: 'EVENTO_VARIOS_DIAS', rotulo: 'Evento de vários dias' },
+]
+
+const TIPOS_LOCAL = [
+  { valor: 'ENDERECO_SEDE', rotulo: 'Sede da ONG' },
+  { valor: 'OUTRO_ENDERECO', rotulo: 'Outro endereço' },
+  { valor: 'WHATSAPP', rotulo: 'Combinar por WhatsApp' },
+]
+
+// 2026-12-20 -> 20/12/2026
+function dataBR(iso) {
+  if (!iso) return ''
+  const [ano, mes, dia] = iso.split('-')
+  return `${dia}/${mes}/${ano}`
+}
 
 const campanhaInicial = {
   titulo: '',
@@ -22,19 +58,44 @@ const campanhaInicial = {
   imagemUrl: '',
 }
 
+// Data de hoje no formato YYYY-MM-DD (fuso local, sem usar toISOString).
+function hojeISO() {
+  const agora = new Date()
+  const mes = String(agora.getMonth() + 1).padStart(2, '0')
+  const dia = String(agora.getDate()).padStart(2, '0')
+  return `${agora.getFullYear()}-${mes}-${dia}`
+}
+
 function CadastroCampanha() {
   const navigate = useNavigate()
 
   const [dados, setDados] = useState(campanhaInicial)
-  const [atividades, setAtividades] = useState([])
-  const [programacoes, setProgramacoes] = useState([])
-  const [cartinhas, setCartinhas] = useState([])
 
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [carregando, setCarregando] = useState(false)
 
+  const [titulosAlternados, setTitulosAlternados] = useState({
+    hero: false,
+    form: false,
+    etapa1: false,
+    etapa2: false,
+    etapa3: false,
+  })
+
+  function alternarTitulo(chave) {
+    setTitulosAlternados((prev) => ({
+      ...prev,
+      [chave]: !prev[chave],
+    }))
+  }
+
   const ongId = localStorage.getItem('ongId')
+  const hoje = hojeISO()
+
+  const continua = dados.modalidade === 'CONTINUA'
+  const umDia = dados.modalidade === 'EVENTO_UM_DIA'
+  const variosDias = dados.modalidade === 'EVENTO_VARIOS_DIAS'
 
   function atualizarCampo(event) {
     const { name, value } = event.target
@@ -45,82 +106,21 @@ function CadastroCampanha() {
     }))
   }
 
-  function adicionarAtividade() {
-    setAtividades((anterior) => [
+  function trocarModalidade(event) {
+    const modalidade = event.target.value
+
+    setDados((anterior) => ({
       ...anterior,
-      { titulo: '', descricao: '' },
-    ])
-  }
-
-  function atualizarAtividade(index, campo, valor) {
-    setAtividades((anterior) =>
-      anterior.map((atividade, i) =>
-        i === index ? { ...atividade, [campo]: valor } : atividade
-      )
-    )
-  }
-
-  function removerAtividade(index) {
-    setAtividades((anterior) =>
-      anterior.filter((_, i) => i !== index)
-    )
-  }
-
-  function adicionarProgramacao() {
-    setProgramacoes((anterior) => [
-      ...anterior,
-      {
-        dataEvento: '',
-        horarioInicio: '',
-        horarioFim: '',
-      },
-    ])
-  }
-
-  function atualizarProgramacao(index, campo, valor) {
-    setProgramacoes((anterior) =>
-      anterior.map((programacao, i) =>
-        i === index
-          ? { ...programacao, [campo]: valor }
-          : programacao
-      )
-    )
-  }
-
-  function removerProgramacao(index) {
-    setProgramacoes((anterior) =>
-      anterior.filter((_, i) => i !== index)
-    )
-  }
-
-  function adicionarCartinha() {
-    setCartinhas((anterior) => [
-      ...anterior,
-      {
-        titulo: '',
-        mensagem: '',
-        sugestaoPresente: '',
-      },
-    ])
-  }
-
-  function atualizarCartinha(index, campo, valor) {
-    setCartinhas((anterior) =>
-      anterior.map((cartinha, i) =>
-        i === index
-          ? { ...cartinha, [campo]: valor }
-          : cartinha
-      )
-    )
-  }
-
-  function removerCartinha(index) {
-    setCartinhas((anterior) =>
-      anterior.filter((_, i) => i !== index)
-    )
+      modalidade,
+      // Ao mudar a modalidade, as datas começam do zero.
+      dataInicio: '',
+      dataFim: '',
+    }))
   }
 
   function montarPayload() {
+    const outroEndereco = dados.tipoLocal === 'OUTRO_ENDERECO'
+
     return {
       titulo: dados.titulo.trim(),
       descricao: dados.descricao.trim(),
@@ -129,88 +129,32 @@ function CadastroCampanha() {
       tipoParticipacao: dados.tipoParticipacao,
       modalidade: dados.modalidade,
 
-      dataInicio:
-        dados.modalidade === 'CONTINUA'
-          ? null
-          : dados.dataInicio || null,
-
-      dataFim:
-        dados.modalidade === 'CONTINUA'
-          ? null
+      // Contínua: sem datas. Um dia: início = fim.
+      dataInicio: continua ? null : dados.dataInicio || null,
+      dataFim: continua
+        ? null
+        : umDia
+          ? dados.dataInicio || null
           : dados.dataFim || null,
 
-      prazoParticipacao:
-        dados.prazoParticipacao
-          ? `${dados.prazoParticipacao}:00`
-          : null,
+      prazoParticipacao: dados.prazoParticipacao
+        ? `${dados.prazoParticipacao}:00`
+        : null,
 
       tipoLocal: dados.tipoLocal,
 
-      localCidade:
-        dados.tipoLocal === 'OUTRO_ENDERECO'
-          ? dados.localCidade.trim()
-          : null,
-
-      localEstado:
-        dados.tipoLocal === 'OUTRO_ENDERECO'
-          ? dados.localEstado.trim().toUpperCase()
-          : null,
-
-      localBairro:
-        dados.tipoLocal === 'OUTRO_ENDERECO'
-          ? dados.localBairro.trim()
-          : null,
-
-      localRua:
-        dados.tipoLocal === 'OUTRO_ENDERECO'
-          ? dados.localRua.trim()
-          : null,
-
-      localNumero:
-        dados.tipoLocal === 'OUTRO_ENDERECO'
-          ? dados.localNumero.trim()
-          : null,
-
-      localComplemento:
-        dados.tipoLocal === 'OUTRO_ENDERECO'
-          ? dados.localComplemento.trim() || null
-          : null,
+      localCidade: outroEndereco ? dados.localCidade.trim() : null,
+      localEstado: outroEndereco
+        ? dados.localEstado.trim().toUpperCase()
+        : null,
+      localBairro: outroEndereco ? dados.localBairro.trim() : null,
+      localRua: outroEndereco ? dados.localRua.trim() : null,
+      localNumero: outroEndereco ? dados.localNumero.trim() : null,
+      localComplemento: outroEndereco
+        ? dados.localComplemento.trim() || null
+        : null,
 
       imagemUrl: dados.imagemUrl.trim() || null,
-
-      atividadesVoluntarias:
-        dados.tipoParticipacao !== 'DOACAO'
-          ? atividades
-              .filter((item) => item.titulo.trim())
-              .map((item) => ({
-                titulo: item.titulo.trim(),
-                descricao: item.descricao.trim(),
-              }))
-          : [],
-
-      programacoes:
-        dados.modalidade !== 'CONTINUA'
-          ? programacoes.map((item) => ({
-              dataEvento: item.dataEvento || null,
-              horarioInicio: item.horarioInicio
-                ? `${item.horarioInicio}:00`
-                : null,
-              horarioFim: item.horarioFim
-                ? `${item.horarioFim}:00`
-                : null,
-            }))
-          : [],
-
-      cartinhas:
-        dados.tipoCampanha === 'APADRINHAMENTO_NATAL'
-          ? cartinhas
-              .filter((item) => item.titulo.trim())
-              .map((item) => ({
-                titulo: item.titulo.trim(),
-                mensagem: item.mensagem.trim(),
-                sugestaoPresente: item.sugestaoPresente.trim(),
-              }))
-          : [],
     }
   }
 
@@ -232,20 +176,35 @@ function CadastroCampanha() {
       return
     }
 
-    if (
-      dados.modalidade !== 'CONTINUA' &&
-      (!dados.dataInicio || !dados.dataFim)
-    ) {
+    if (umDia && !dados.dataInicio) {
+      setErro('Informe a data do evento.')
+      return
+    }
+
+    if (variosDias && (!dados.dataInicio || !dados.dataFim)) {
       setErro('Informe as datas de início e término do evento.')
       return
     }
 
-    if (
-      dados.modalidade !== 'CONTINUA' &&
-      dados.dataInicio > dados.dataFim
-    ) {
-      setErro('A data de término não pode ser anterior à data de início.')
+    if (!continua && dados.dataInicio < hoje) {
+      setErro('A data de início não pode estar no passado.')
       return
+    }
+
+    if (variosDias && dados.dataFim <= dados.dataInicio) {
+      setErro('A data de término deve ser posterior à data de início.')
+      return
+    }
+
+    if (dados.prazoParticipacao && !continua) {
+      const dataFimEfetiva = umDia ? dados.dataInicio : dados.dataFim
+
+      if (dados.prazoParticipacao.slice(0, 10) > dataFimEfetiva) {
+        setErro(
+          'O prazo para participar não pode ser depois do encerramento da campanha.'
+        )
+        return
+      }
     }
 
     if (dados.tipoLocal === 'OUTRO_ENDERECO') {
@@ -260,76 +219,27 @@ function CadastroCampanha() {
         setErro('Preencha os dados do endereço da campanha.')
         return
       }
-    }
 
-    if (
-      dados.modalidade !== 'CONTINUA' &&
-      programacoes.length === 0
-    ) {
-      setErro('Adicione pelo menos uma programação para o evento.')
-      return
-    }
-
-    if (dados.modalidade !== 'CONTINUA') {
-      const programacaoIncompleta = programacoes.some(
-        (item) =>
-          !item.dataEvento ||
-          !item.horarioInicio ||
-          !item.horarioFim
-      )
-
-      if (programacaoIncompleta) {
-        setErro('Preencha todos os campos das programações.')
-        return
-      }
-
-      const programacaoInvalida = programacoes.some(
-        (item) => item.horarioInicio >= item.horarioFim
-      )
-
-      if (programacaoInvalida) {
-        setErro('O horário de término deve ser posterior ao início.')
+      if (dados.localEstado.trim().length !== 2) {
+        setErro('Informe o estado com a sigla de 2 letras (UF).')
         return
       }
     }
 
     const payload = montarPayload()
 
-    // Diagnóstico: mostrar o JSON completo antes da requisição.
-    console.log('========== PAYLOAD COMPLETO ==========')
-    console.log(JSON.stringify(payload, null, 2))
-    console.log('ONG ID:', ongId)
-    console.log('======================================')
-
     try {
       setCarregando(true)
 
-      const resposta = await api.post(
-        `/campanhas/ong/${ongId}`,
-        payload
-      )
-
-      console.log('Campanha cadastrada:', resposta.data)
+      await api.post(`/campanhas/ong/${ongId}`, payload)
 
       setSucesso('Campanha cadastrada com sucesso!')
 
       setTimeout(() => {
         navigate('/campanhas')
       }, 1200)
-
     } catch (error) {
       console.error('Erro ao cadastrar campanha:', error)
-      console.error('Status HTTP:', error.response?.status)
-
-      console.error(
-        'Resposta do backend:',
-        JSON.stringify(error.response?.data, null, 2)
-      )
-
-      console.error(
-        'Payload enviado:',
-        JSON.stringify(payload, null, 2)
-      )
 
       const respostaBackend = error.response?.data
 
@@ -342,396 +252,539 @@ function CadastroCampanha() {
           respostaBackend.message ||
           respostaBackend.erro ||
           respostaBackend.error ||
-          JSON.stringify(respostaBackend)
+          mensagemErro
       }
 
-      setErro(
-        `Erro ${error.response?.status || ''}: ${mensagemErro}`
-      )
-
+      setErro(mensagemErro)
     } finally {
       setCarregando(false)
     }
   }
 
+  const tipoCampanhaRotulo = TIPOS_CAMPANHA.find(
+    (item) => item.valor === dados.tipoCampanha
+  )?.rotulo
+  const seloParticipacao = TIPOS_PARTICIPACAO.find(
+    (item) => item.valor === dados.tipoParticipacao
+  )?.selo
+
+  let periodoPrevia = 'Campanha contínua'
+  if (umDia) periodoPrevia = dataBR(dados.dataInicio) || 'Data a definir'
+  if (variosDias) {
+    periodoPrevia =
+      dados.dataInicio && dados.dataFim
+        ? `${dataBR(dados.dataInicio)} a ${dataBR(dados.dataFim)}`
+        : 'Datas a definir'
+  }
+
+  let localPrevia = 'Sede da ONG'
+  if (dados.tipoLocal === 'WHATSAPP') localPrevia = 'Local por WhatsApp'
+  if (dados.tipoLocal === 'OUTRO_ENDERECO') {
+    localPrevia =
+      [dados.localCidade.trim(), dados.localEstado.trim().toUpperCase()]
+        .filter(Boolean)
+        .join(', ') || 'Endereço a definir'
+  }
+
   return (
-    <main>
-      <h1>Cadastrar campanha</h1>
-      <p>Preencha as informações para divulgar uma nova campanha.</p>
+    <div className="cc-page">
+      <Header />
 
-      <form onSubmit={cadastrarCampanha}>
-        <section>
-          <h2>Informações da campanha</h2>
+      <main>
+        <div className="cc-container">
+          <header className="cc-hero">
+            <div>
+              <p className="cc-eyebrow">Área da ONG</p>
+              <h1
+                className={`cc-title ${titulosAlternados.hero ? 'is-toggled' : ''}`}
+                onMouseEnter={() => alternarTitulo('hero')}
+                style={{ cursor: 'pointer' }}
+              >
+                Cadastre
+                <br />
+                sua <span>campanha.</span>
+              </h1>
+              <p className="cc-lead">
+                Preencha as informações para divulgar uma nova campanha. Ela
+                aparece na lista de campanhas assim que for cadastrada.
+              </p>
+            </div>
 
-          <label htmlFor="titulo">Título</label>
-          <input
-            id="titulo"
-            name="titulo"
-            value={dados.titulo}
-            onChange={atualizarCampo}
-            required
-          />
+            <aside className="cc-tips">
+              <p className="cc-eyebrow">Para uma boa campanha</p>
+              <ul>
+                <li>
+                  <span className="cc-tip-num">01</span>
+                  <div>
+                    <strong>Título direto</strong>
+                    <span>Diga em poucas palavras o que a campanha faz.</span>
+                  </div>
+                </li>
+                <li>
+                  <span className="cc-tip-num">02</span>
+                  <div>
+                    <strong>Descrição completa</strong>
+                    <span>
+                      Itens aceitos, horários e orientações para quem quer
+                      ajudar.
+                    </span>
+                  </div>
+                </li>
+                <li>
+                  <span className="cc-tip-num">03</span>
+                  <div>
+                    <strong>Datas e local claros</strong>
+                    <span>Quem participa precisa saber quando e onde ir.</span>
+                  </div>
+                </li>
+              </ul>
+            </aside>
+          </header>
 
-          <label htmlFor="descricao">Descrição</label>
-          <textarea
-            id="descricao"
-            name="descricao"
-            value={dados.descricao}
-            onChange={atualizarCampo}
-            required
-          />
+          <div className="cc-layout">
+            <form className="cc-form" onSubmit={cadastrarCampanha}>
+              <p className="cc-eyebrow">Nova campanha</p>
+              <h2
+                className={`cc-form-title ${titulosAlternados.form ? 'is-toggled' : ''}`}
+                onMouseEnter={() => alternarTitulo('form')}
+                style={{ cursor: 'pointer' }}
+              >
+                Conte o que <span>vai acontecer</span>
+              </h2>
 
-          <label htmlFor="tipoCampanha">Tipo de campanha</label>
-          <select
-            id="tipoCampanha"
-            name="tipoCampanha"
-            value={dados.tipoCampanha}
-            onChange={atualizarCampo}
-            required
-          >
-            <option value="APADRINHAMENTO_NATAL">Apadrinhamento de Natal</option>
-            <option value="QUENTINHAS_SOLIDARIAS">Quentinhas solidárias</option>
-            <option value="ARRECADACAO_ROUPAS">Arrecadação de roupas</option>
-            <option value="ARRECADACAO_ALIMENTOS">Arrecadação de alimentos</option>
-            <option value="CAMPANHA_DOACOES">Campanha de doações</option>
-            <option value="OUTRAS_ACOES_SOCIAIS">Outras ações sociais</option>
-          </select>
+              <section className="cc-section">
+                <div className="cc-section-head">
+                  <span className="cc-step">01</span>
+                  <h3
+                    className={`cc-section-title ${
+                      titulosAlternados.etapa1 ? 'is-toggled' : ''
+                    }`}
+                    onMouseEnter={() => alternarTitulo('etapa1')}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    Informações <span>da campanha</span>
+                  </h3>
+                </div>
 
-          <label htmlFor="tipoParticipacao">Como as pessoas podem participar?</label>
-          <select
-            id="tipoParticipacao"
-            name="tipoParticipacao"
-            value={dados.tipoParticipacao}
-            onChange={atualizarCampo}
-            required
-          >
-            <option value="DOACAO">Doação</option>
-            <option value="VOLUNTARIADO">Voluntariado</option>
-            <option value="AMBOS">Doação e voluntariado</option>
-          </select>
+                <div className="cc-grid">
+                  <div className="cc-field cc-field--full">
+                    <label className="cc-label" htmlFor="titulo">
+                      Título
+                    </label>
+                    <input
+                      className="cc-input"
+                      id="titulo"
+                      name="titulo"
+                      value={dados.titulo}
+                      onChange={atualizarCampo}
+                      placeholder="Ex.: Campanha do agasalho"
+                      required
+                    />
+                  </div>
 
-          <label htmlFor="imagemUrl">URL da imagem (opcional)</label>
-          <input
-            id="imagemUrl"
-            name="imagemUrl"
-            type="url"
-            value={dados.imagemUrl}
-            onChange={atualizarCampo}
-            placeholder="https://..."
-          />
-        </section>
+                  <div className="cc-field cc-field--full">
+                    <label className="cc-label" htmlFor="descricao">
+                      Descrição
+                    </label>
+                    <textarea
+                      className="cc-textarea"
+                      id="descricao"
+                      name="descricao"
+                      value={dados.descricao}
+                      onChange={atualizarCampo}
+                      placeholder="Conte o que será arrecadado ou feito, como participar, itens aceitos, horários e orientações."
+                      required
+                    />
+                  </div>
 
-        <section>
-          <h2>Modalidade e datas</h2>
+                  <div className="cc-field">
+                    <label className="cc-label" htmlFor="tipoCampanha">
+                      Tipo de campanha
+                    </label>
+                    <select
+                      className="cc-select"
+                      id="tipoCampanha"
+                      name="tipoCampanha"
+                      value={dados.tipoCampanha}
+                      onChange={atualizarCampo}
+                      required
+                    >
+                      {TIPOS_CAMPANHA.map((item) => (
+                        <option key={item.valor} value={item.valor}>
+                          {item.rotulo}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-          <label htmlFor="modalidade">Modalidade</label>
-          <select
-            id="modalidade"
-            name="modalidade"
-            value={dados.modalidade}
-            onChange={(event) => {
-              atualizarCampo(event)
-              setProgramacoes([])
-            }}
-          >
-            <option value="CONTINUA">Campanha contínua</option>
-            <option value="EVENTO_UM_DIA">Evento de um dia</option>
-            <option value="EVENTO_VARIOS_DIAS">Evento de vários dias</option>
-          </select>
+                  <div className="cc-field">
+                    <label className="cc-label" htmlFor="imagemUrl">
+                      URL da imagem
+                      <span className="cc-optional">opcional</span>
+                    </label>
+                    <input
+                      className="cc-input"
+                      id="imagemUrl"
+                      name="imagemUrl"
+                      type="url"
+                      value={dados.imagemUrl}
+                      onChange={atualizarCampo}
+                      placeholder="https://..."
+                    />
+                  </div>
 
-          {dados.modalidade !== 'CONTINUA' && (
-            <>
-              <label htmlFor="dataInicio">Data de início</label>
-              <input
-                id="dataInicio"
-                name="dataInicio"
-                type="date"
-                value={dados.dataInicio}
-                onChange={atualizarCampo}
-                required
-              />
+                  <fieldset className="cc-field cc-field--full">
+                    <legend>Como as pessoas podem participar?</legend>
+                    <div className="cc-chips">
+                      {TIPOS_PARTICIPACAO.map((item) => (
+                        <label className="cc-chip" key={item.valor}>
+                          <input
+                            type="radio"
+                            name="tipoParticipacao"
+                            value={item.valor}
+                            checked={dados.tipoParticipacao === item.valor}
+                            onChange={atualizarCampo}
+                          />
+                          <span>{item.rotulo}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+              </section>
 
-              <label htmlFor="dataFim">Data de término</label>
-              <input
-                id="dataFim"
-                name="dataFim"
-                type="date"
-                value={dados.dataFim}
-                onChange={atualizarCampo}
-                required
-              />
-            </>
-          )}
+              <section className="cc-section">
+                <div className="cc-section-head">
+                  <span className="cc-step">02</span>
+                  <h3
+                    className={`cc-section-title ${
+                      titulosAlternados.etapa2 ? 'is-toggled' : ''
+                    }`}
+                    onMouseEnter={() => alternarTitulo('etapa2')}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    Período <span>da ação</span>
+                  </h3>
+                </div>
 
-          <label htmlFor="prazoParticipacao">
-            Prazo para participar (opcional)
-          </label>
-          <input
-            id="prazoParticipacao"
-            name="prazoParticipacao"
-            type="datetime-local"
-            value={dados.prazoParticipacao}
-            onChange={atualizarCampo}
-          />
-        </section>
+                <div className="cc-grid">
+                  <fieldset className="cc-field cc-field--full">
+                    <legend>Modalidade</legend>
+                    <div className="cc-chips">
+                      {MODALIDADES.map((item) => (
+                        <label className="cc-chip" key={item.valor}>
+                          <input
+                            type="radio"
+                            name="modalidade"
+                            value={item.valor}
+                            checked={dados.modalidade === item.valor}
+                            onChange={trocarModalidade}
+                          />
+                          <span>{item.rotulo}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {continua && (
+                      <p className="cc-hint">Sem data para acabar.</p>
+                    )}
+                  </fieldset>
 
-        {dados.modalidade !== 'CONTINUA' && (
-          <section>
-            <h2>Programação do evento</h2>
+                  {umDia && (
+                    <div className="cc-field">
+                      <label className="cc-label" htmlFor="dataInicio">
+                        Data do evento
+                      </label>
+                      <input
+                        className="cc-input"
+                        id="dataInicio"
+                        name="dataInicio"
+                        type="date"
+                        min={hoje}
+                        value={dados.dataInicio}
+                        onChange={atualizarCampo}
+                        required
+                      />
+                    </div>
+                  )}
 
-            {programacoes.map((programacao, index) => (
-              <div key={index}>
-                <h3>Programação {index + 1}</h3>
+                  {variosDias && (
+                    <>
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="dataInicio">
+                          Data de início
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="dataInicio"
+                          name="dataInicio"
+                          type="date"
+                          min={hoje}
+                          value={dados.dataInicio}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
 
-                <label>Data</label>
-                <input
-                  type="date"
-                  value={programacao.dataEvento}
-                  onChange={(event) =>
-                    atualizarProgramacao(
-                      index,
-                      'dataEvento',
-                      event.target.value
-                    )
-                  }
-                  required
-                />
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="dataFim">
+                          Data de término
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="dataFim"
+                          name="dataFim"
+                          type="date"
+                          min={dados.dataInicio || hoje}
+                          value={dados.dataFim}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
+                    </>
+                  )}
 
-                <label>Horário de início</label>
-                <input
-                  type="time"
-                  value={programacao.horarioInicio}
-                  onChange={(event) =>
-                    atualizarProgramacao(
-                      index,
-                      'horarioInicio',
-                      event.target.value
-                    )
-                  }
-                  required
-                />
+                  <div className="cc-field">
+                    <label className="cc-label" htmlFor="prazoParticipacao">
+                      Prazo para participar
+                      <span className="cc-optional">opcional</span>
+                    </label>
+                    <input
+                      className="cc-input"
+                      id="prazoParticipacao"
+                      name="prazoParticipacao"
+                      type="datetime-local"
+                      value={dados.prazoParticipacao}
+                      onChange={atualizarCampo}
+                    />
+                  </div>
+                </div>
+              </section>
 
-                <label>Horário de término</label>
-                <input
-                  type="time"
-                  value={programacao.horarioFim}
-                  onChange={(event) =>
-                    atualizarProgramacao(
-                      index,
-                      'horarioFim',
-                      event.target.value
-                    )
-                  }
-                  required
-                />
+              <section className="cc-section">
+                <div className="cc-section-head">
+                  <span className="cc-step">03</span>
+                  <h3
+                    className={`cc-section-title ${
+                      titulosAlternados.etapa3 ? 'is-toggled' : ''
+                    }`}
+                    onMouseEnter={() => alternarTitulo('etapa3')}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    Local <span>da campanha</span>
+                  </h3>
+                </div>
 
+                <div className="cc-grid">
+                  <fieldset className="cc-field cc-field--full">
+                    <legend>Onde acontecerá?</legend>
+                    <div className="cc-chips">
+                      {TIPOS_LOCAL.map((item) => (
+                        <label className="cc-chip" key={item.valor}>
+                          <input
+                            type="radio"
+                            name="tipoLocal"
+                            value={item.valor}
+                            checked={dados.tipoLocal === item.valor}
+                            onChange={atualizarCampo}
+                          />
+                          <span>{item.rotulo}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  {dados.tipoLocal === 'ENDERECO_SEDE' && (
+                    <p className="cc-note cc-field--full">
+                      A campanha usará o endereço da sede cadastrado na sua ONG.
+                    </p>
+                  )}
+
+                  {dados.tipoLocal === 'OUTRO_ENDERECO' && (
+                    <>
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="localRua">
+                          Rua
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="localRua"
+                          name="localRua"
+                          value={dados.localRua}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
+
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="localNumero">
+                          Número
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="localNumero"
+                          name="localNumero"
+                          value={dados.localNumero}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
+
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="localBairro">
+                          Bairro
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="localBairro"
+                          name="localBairro"
+                          value={dados.localBairro}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
+
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="localComplemento">
+                          Complemento
+                          <span className="cc-optional">opcional</span>
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="localComplemento"
+                          name="localComplemento"
+                          value={dados.localComplemento}
+                          onChange={atualizarCampo}
+                        />
+                      </div>
+
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="localCidade">
+                          Cidade
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="localCidade"
+                          name="localCidade"
+                          value={dados.localCidade}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
+
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="localEstado">
+                          Estado (UF)
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="localEstado"
+                          name="localEstado"
+                          maxLength={2}
+                          placeholder="Ex.: RJ"
+                          value={dados.localEstado}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {dados.tipoLocal === 'WHATSAPP' && (
+                    <p className="cc-note cc-field--full">
+                      Os participantes combinarão o ponto de entrega ou encontro
+                      diretamente pelo WhatsApp cadastrado na ONG.
+                    </p>
+                  )}
+                </div>
+              </section>
+
+              {erro && <p className="cc-alert cc-alert--error">{erro}</p>}
+              {sucesso && (
+                <p className="cc-alert cc-alert--success">{sucesso}</p>
+              )}
+
+              <div className="cc-actions">
                 <button
-                  type="button"
-                  onClick={() => removerProgramacao(index)}
+                  className="cc-button"
+                  type="submit"
+                  disabled={carregando}
                 >
-                  Remover programação
+                  {carregando ? 'Publicando...' : 'Publicar campanha'}
                 </button>
+                <p className="cc-actions-note">
+                  Ela ficará visível imediatamente na lista de campanhas.
+                </p>
               </div>
-            ))}
+            </form>
 
-            <button type="button" onClick={adicionarProgramacao}>
-              + Adicionar programação
-            </button>
-          </section>
-        )}
+            <aside className="cc-side" aria-label="Prévia da campanha">
+              <p className="cc-eyebrow">Prévia do card</p>
 
-        <section>
-          <h2>Local da campanha</h2>
+              <article className="cc-preview">
+                <div className="cc-preview-media">
+                  {dados.imagemUrl.trim() && (
+                    <img src={dados.imagemUrl.trim()} alt="" />
+                  )}
+                  <span className="cc-preview-badge">{seloParticipacao}</span>
+                </div>
 
-          <label htmlFor="tipoLocal">Onde acontecerá?</label>
-          <select
-            id="tipoLocal"
-            name="tipoLocal"
-            value={dados.tipoLocal}
-            onChange={atualizarCampo}
-          >
-            <option value="ENDERECO_SEDE">Endereço da sede da ONG</option>
-            <option value="OUTRO_ENDERECO">Outro endereço</option>
-            <option value="WHATSAPP">Contato pelo WhatsApp</option>
-          </select>
+                <div className="cc-preview-body">
+                  <p className="cc-preview-type">{tipoCampanhaRotulo}</p>
+                  <h3 className="cc-preview-title">
+                    {dados.titulo.trim() || 'Título da sua campanha'}
+                  </h3>
+                  <p className="cc-preview-text">
+                    {dados.descricao.trim() ||
+                      'A descrição que você escrever aparecerá aqui para os participantes.'}
+                  </p>
 
-          {dados.tipoLocal === 'OUTRO_ENDERECO' && (
-            <>
-              <label htmlFor="localCidade">Cidade</label>
-              <input
-                id="localCidade"
-                name="localCidade"
-                value={dados.localCidade}
-                onChange={atualizarCampo}
-                required
-              />
+                  <ul className="cc-preview-meta">
+                    <li>
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      <span>{periodoPrevia}</span>
+                    </li>
+                    <li>
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      <span>{localPrevia}</span>
+                    </li>
+                  </ul>
+                </div>
+              </article>
+            </aside>
+          </div>
+        </div>
+      </main>
 
-              <label htmlFor="localEstado">Estado (UF)</label>
-              <input
-                id="localEstado"
-                name="localEstado"
-                maxLength={2}
-                value={dados.localEstado}
-                onChange={atualizarCampo}
-                required
-              />
-
-              <label htmlFor="localBairro">Bairro</label>
-              <input
-                id="localBairro"
-                name="localBairro"
-                value={dados.localBairro}
-                onChange={atualizarCampo}
-                required
-              />
-
-              <label htmlFor="localRua">Rua</label>
-              <input
-                id="localRua"
-                name="localRua"
-                value={dados.localRua}
-                onChange={atualizarCampo}
-                required
-              />
-
-              <label htmlFor="localNumero">Número</label>
-              <input
-                id="localNumero"
-                name="localNumero"
-                value={dados.localNumero}
-                onChange={atualizarCampo}
-                required
-              />
-
-              <label htmlFor="localComplemento">Complemento</label>
-              <input
-                id="localComplemento"
-                name="localComplemento"
-                value={dados.localComplemento}
-                onChange={atualizarCampo}
-              />
-            </>
-          )}
-        </section>
-
-        {dados.tipoParticipacao !== 'DOACAO' && (
-          <section>
-            <h2>Atividades voluntárias</h2>
-            <p>
-              Cadastre as atividades em que os voluntários poderão ajudar.
-            </p>
-
-            {atividades.map((atividade, index) => (
-              <div key={index}>
-                <h3>Atividade {index + 1}</h3>
-
-                <label>Título</label>
-                <input
-                  value={atividade.titulo}
-                  onChange={(event) =>
-                    atualizarAtividade(
-                      index,
-                      'titulo',
-                      event.target.value
-                    )
-                  }
-                />
-
-                <label>Descrição</label>
-                <textarea
-                  value={atividade.descricao}
-                  onChange={(event) =>
-                    atualizarAtividade(
-                      index,
-                      'descricao',
-                      event.target.value
-                    )
-                  }
-                />
-
-                <button
-                  type="button"
-                  onClick={() => removerAtividade(index)}
-                >
-                  Remover atividade
-                </button>
-              </div>
-            ))}
-
-            <button type="button" onClick={adicionarAtividade}>
-              + Adicionar atividade
-            </button>
-          </section>
-        )}
-
-        {dados.tipoCampanha === 'APADRINHAMENTO_NATAL' && (
-          <section>
-            <h2>Cartinhas de Natal</h2>
-            <p>Adicione as cartinhas que poderão ser apadrinhadas.</p>
-
-            {cartinhas.map((cartinha, index) => (
-              <div key={index}>
-                <h3>Cartinha {index + 1}</h3>
-
-                <label>Título</label>
-                <input
-                  value={cartinha.titulo}
-                  onChange={(event) =>
-                    atualizarCartinha(
-                      index,
-                      'titulo',
-                      event.target.value
-                    )
-                  }
-                />
-
-                <label>Mensagem</label>
-                <textarea
-                  value={cartinha.mensagem}
-                  onChange={(event) =>
-                    atualizarCartinha(
-                      index,
-                      'mensagem',
-                      event.target.value
-                    )
-                  }
-                />
-
-                <label>Sugestão de presente</label>
-                <input
-                  value={cartinha.sugestaoPresente}
-                  onChange={(event) =>
-                    atualizarCartinha(
-                      index,
-                      'sugestaoPresente',
-                      event.target.value
-                    )
-                  }
-                />
-
-                <button
-                  type="button"
-                  onClick={() => removerCartinha(index)}
-                >
-                  Remover cartinha
-                </button>
-              </div>
-            ))}
-
-            <button type="button" onClick={adicionarCartinha}>
-              + Adicionar cartinha
-            </button>
-          </section>
-        )}
-
-        {erro && <p role="alert">{erro}</p>}
-        {sucesso && <p role="status">{sucesso}</p>}
-
-        <button type="submit" disabled={carregando}>
-          {carregando ? 'Cadastrando...' : 'Cadastrar campanha'}
-        </button>
-      </form>
-    </main>
+      <Footer />
+    </div>
   )
 }
 

@@ -64,6 +64,11 @@ const historias = [
 
 function Sobre() {
   const [ativaId, setAtivaId] = useState(8)
+  const [tituloAtivo, setTituloAtivo] = useState(null)
+
+  const toggleTitulo = (chave) => {
+    setTituloAtivo((atual) => (atual === chave ? null : chave))
+  }
 
   return (
     <div className="sobre-container">
@@ -74,7 +79,12 @@ function Sobre() {
           <div className="sobre-hero-content">
             <span className="sobre-eyebrow">SOBRE O FAZPONTE</span>
 
-            <h1>
+            <h1
+              className={tituloAtivo === 'hero' ? 'is-toggled' : ''}
+              onMouseEnter={() => setTituloAtivo('hero')}
+              onMouseLeave={() => setTituloAtivo(null)}
+              onClick={() => toggleTitulo('hero')}
+            >
               <span>NOSSO</span> IMPACTO
               <br />
               EM AÇÃO.
@@ -133,7 +143,12 @@ function Sobre() {
             </span>
 
             <div className="causes-overlay">
-              <h2>
+              <h2
+                className={tituloAtivo === 'causes' ? 'is-toggled' : ''}
+                onMouseEnter={() => setTituloAtivo('causes')}
+                onMouseLeave={() => setTituloAtivo(null)}
+                onClick={() => toggleTitulo('causes')}
+              >
                 DIREITOS IGUAIS
                 <br />
                 <span>PROTEÇÃO SOCIAL</span>
@@ -146,7 +161,12 @@ function Sobre() {
 
         <section className="sobre-stories">
           <div className="stories-heading">
-            <h2>
+            <h2
+              className={tituloAtivo === 'stories' ? 'is-toggled' : ''}
+              onMouseEnter={() => setTituloAtivo('stories')}
+              onMouseLeave={() => setTituloAtivo(null)}
+              onClick={() => toggleTitulo('stories')}
+            >
               NOSSAS <span>HISTÓRIAS</span>
             </h2>
 

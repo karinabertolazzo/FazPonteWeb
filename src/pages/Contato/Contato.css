@@ -9,14 +9,13 @@
 /* 1. TOPO: CONTE COM A GENTE + CARD ESCURO */
 
 .contato-hero {
-  padding: 58px 7% 44px;
+  padding: 52px 7% 56px;
 }
 
 .contato-hero-grid {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   display: grid;
-  grid-template-columns: 1fr 0.96fr;
+  grid-template-columns: 1.05fr 0.95fr;
   gap: 44px;
   align-items: center;
 }
@@ -31,15 +30,19 @@
   margin-bottom: 14px;
 }
 
+.contato-hero-copy {
+  max-width: 570px;
+}
+
 .contato-hero-copy h1 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-weight: 900;
-  font-size: clamp(3.3rem, 6vw, 5.2rem);
-  line-height: 0.94;
+  font-size: clamp(3.4rem, 6.2vw, 5.7rem);
+  line-height: 0.93;
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: #191919;
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   transition: color 0.25s ease;
 }
 
@@ -57,18 +60,18 @@
 }
 
 .contato-hero-copy > p {
-  max-width: 445px;
-  color: #6b655f;
-  font-size: 0.9rem;
+  max-width: 430px;
+  color: #5e5954;
+  font-size: 0.92rem;
   line-height: 1.62;
-  margin: 0;
+  margin: 0 0 26px;
 }
 
 .contato-help-card {
   background: #181310;
   color: #ffffff;
   border-radius: 18px;
-  padding: 28px 30px;
+  padding: 24px 28px;
   box-shadow: 0 18px 36px rgba(18, 12, 8, 0.16);
 }
 
@@ -152,12 +155,11 @@
 /* 2. FORMULÁRIO + MOTIVOS RÁPIDOS + CARD FOTO */
 
 .contato-main-section {
-  padding: 12px 7% 74px;
+  padding: 68px 7% 74px;
 }
 
 .contato-main-grid {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   display: grid;
   grid-template-columns: 1.18fr 0.82fr;
   gap: 28px;
@@ -468,12 +470,11 @@
 .contato-ong-cta {
   background: #f07832;
   color: #ffffff;
-  padding: 58px 7%;
+  padding: 64px 7%;
 }
 
 .contato-ong-cta-inner {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -565,6 +566,20 @@
   .contato-ong-cta-inner {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 900px) {
+  .contato-hero {
+    padding: 44px 6% 48px;
+  }
+
+  .contato-main-section {
+    padding: 48px 6% 56px;
+  }
+
+  .contato-ong-cta {
+    padding: 52px 6%;
   }
 }
 

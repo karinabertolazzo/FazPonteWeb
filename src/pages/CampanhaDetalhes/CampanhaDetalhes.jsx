@@ -1,7 +1,13 @@
-
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import api from '../../services/api'
+import {
+  PARTICIPACAO_LABEL,
+  formatarCategoria,
+  formatarLocal,
+  formatarPeriodo,
+  linkWhatsapp,
+} from '../../utils/campanhasUtils'
 import './CampanhaDetalhes.css'
 
 function CampanhaDetalhes() {
@@ -10,12 +16,6 @@ function CampanhaDetalhes() {
   const [campanha, setCampanha] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
-
-  const participacaoFormatada = {
-    DOACAO: 'Doação',
-    VOLUNTARIADO: 'Voluntariado',
-    AMBOS: 'Doação e voluntariado',
-  }
 
   useEffect(() => {
     async function buscarCampanha() {
@@ -44,14 +44,8 @@ function CampanhaDetalhes() {
     return <p>Campanha não encontrada.</p>
   }
 
-  const tiposCampanha = {
-  APADRINHAMENTO_NATAL: 'Apadrinhamento de Natal',
-  QUENTINHAS_SOLIDARIAS: 'Quentinhas Solidárias',
-  ARRECADACAO_ROUPAS: 'Arrecadação de roupas',
-  ARRECADACAO_ALIMENTOS: 'Arrecadação de alimentos',
-  CAMPANHA_DOACOES: 'Campanha de doações',
-  OUTRAS_ACOES_SOCIAIS: 'Outras ações sociais',
-}
+  const usaWhatsapp = campanha.tipoLocal === 'WHATSAPP'
+  const linkZap = usaWhatsapp ? linkWhatsapp(campanha.whatsapp) : ''
 
   return (
     <main className="campaign-details-page">
@@ -71,31 +65,48 @@ function CampanhaDetalhes() {
           <div className="campaign-details-info">
             <div>
               <strong>Tipo de campanha</strong>
-              <span>
-               {tiposCampanha[campanha.tipoCampanha] || campanha.tipoCampanha}
-              </span>
+              <span>{formatarCategoria(campanha.tipoCampanha)}</span>
             </div>
 
             <div>
               <strong>Como ajudar</strong>
               <span>
-                {participacaoFormatada[campanha.tipoParticipacao]}
+                {PARTICIPACAO_LABEL[campanha.tipoParticipacao] ||
+                  'Não informado'}
               </span>
             </div>
 
             <div>
-              <strong>Data de início</strong>
-              <span>
-                {new Date(`${campanha.dataInicio}T00:00:00`).toLocaleDateString('pt-BR')}
-              </span>
+              <strong>Período</strong>
+              <span>{formatarPeriodo(campanha)}</span>
             </div>
 
             <div>
-              <strong>Data de encerramento</strong>
-              <span>
-                {new Date(`${campanha.dataFim}T00:00:00`).toLocaleDateString('pt-BR')}
-              </span>
+              <strong>Local</strong>
+              <span>{formatarLocal(campanha)}</span>
             </div>
+
+            {!usaWhatsapp && campanha.endereco && (
+              <div>
+                <strong>Endereço</strong>
+                <span>{campanha.endereco}</span>
+              </div>
+            )}
+
+            {usaWhatsapp && campanha.whatsapp && (
+              <div>
+                <strong>WhatsApp</strong>
+                <span>
+                  {linkZap ? (
+                    <a href={linkZap} target="_blank" rel="noreferrer">
+                      {campanha.whatsapp}
+                    </a>
+                  ) : (
+                    campanha.whatsapp
+                  )}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="campaign-details-ong">

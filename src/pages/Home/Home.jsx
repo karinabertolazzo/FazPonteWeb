@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../../components/Header/Header'
@@ -17,6 +18,9 @@ const CAUSAS_TICKER = [
   'VOLUNTARIADO LOCAL',
   'REDES DE APOIO',
 ]
+
+const IMAGEM_PADRAO =
+  'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&h=550&fit=crop'
 
 const IMAGENS_POR_TIPO = {
   ARRECADACAO_ROUPAS:
@@ -41,7 +45,8 @@ const CAMPANHAS_MOCADAS = [
     status: 'ATIVA',
     ong: 'Amigos da Rua',
     titulo: 'APADRINHAMENTO DE NATAL',
-    descricao: 'Adote uma cartinha de Natal e leve carinho e presentes para quem mais precisa.',
+    descricao:
+      'Adote uma cartinha de Natal e leve carinho e presentes para quem mais precisa.',
     participacaoLabel: 'Doação e Voluntariado',
     dataInicio: '2026-12-01',
     dataFim: '2026-12-23',
@@ -67,7 +72,8 @@ const CAMPANHAS_MOCADAS = [
     status: 'ATIVA',
     ong: 'Mãos que Alimentam',
     titulo: 'DISTRIBUIÇÃO DE QUENTINHAS',
-    descricao: 'Preparo e entrega de refeições quentes para pessoas em vulnerabilidade.',
+    descricao:
+      'Preparo e entrega de refeições quentes para pessoas em vulnerabilidade.',
     participacaoLabel: 'Voluntariado',
     dataInicio: '2026-12-03',
     dataFim: '2026-12-28',
@@ -80,7 +86,8 @@ const CAMPANHAS_MOCADAS = [
     status: 'ATIVA',
     ong: 'Rede Prato Cheio',
     titulo: 'DISTRIBUIÇÃO DE CESTAS BÁSICAS',
-    descricao: 'Montagem e entrega de cestas básicas para famílias da região.',
+    descricao:
+      'Montagem e entrega de cestas básicas para famílias da região.',
     participacaoLabel: 'Doação e Voluntariado',
     dataInicio: '2026-12-02',
     dataFim: '2026-12-22',
@@ -99,6 +106,7 @@ const CHIPS_CAMPANHAS = [
 
 function formatarTipoCampanha(tipoCampanha) {
   if (!tipoCampanha) return 'CAMPANHA'
+
   const mapa = {
     ARRECADACAO_ROUPAS: 'ROUPAS',
     ARRECADACAO_AGASALHOS: 'AGASALHOS',
@@ -107,6 +115,7 @@ function formatarTipoCampanha(tipoCampanha) {
     CESTAS_BASICAS: 'CESTAS BÁSICAS',
     APADRINHAMENTO_NATAL: 'APADRINHAMENTO',
   }
+
   return mapa[tipoCampanha] || String(tipoCampanha).replaceAll('_', ' ')
 }
 
@@ -114,38 +123,47 @@ function formatarParticipacao(tipoParticipacao) {
   const mapa = {
     AMBOS: 'Doação e Voluntariado',
     DOACAO: 'Doação',
+    DOACOES: 'Doação',
     VOLUNTARIADO: 'Voluntariado',
-    APADRINHAMENTO: 'Apadrinhamento',
   }
+
   if (!tipoParticipacao) return 'Participação aberta'
-  return mapa[tipoParticipacao] || String(tipoParticipacao).replaceAll('_', ' ')
+
+  return (
+    mapa[tipoParticipacao] ||
+    String(tipoParticipacao).replaceAll('_', ' ')
+  )
 }
 
 function formatarDataBr(dataIso) {
   if (!dataIso) return null
+
   const [ano, mes, dia] = String(dataIso).split('T')[0].split('-')
+
   if (!ano || !mes || !dia) return dataIso
+
   return `${dia}/${mes}/${ano}`
 }
 
-function normalizarCampanhaApi(item, index) {
+function normalizarCampanhaApi(item) {
   const tipoRaw = item.tipoCampanha || ''
-  const imagemFallback =
-    IMAGENS_POR_TIPO[tipoRaw] ||
-    CAMPANHAS_MOCADAS[index % CAMPANHAS_MOCADAS.length].imagem
 
   return {
-    id: `api-${item.id ?? index + 1}`,
+    id: `api-${item.id}`,
     origem: 'API',
     tag: formatarTipoCampanha(tipoRaw),
     status: item.status || 'ATIVA',
     ong: item.ongNome || 'ONG Parceira',
     titulo: String(item.titulo || 'CAMPANHA SOLIDÁRIA').toUpperCase(),
-    descricao: item.descricao || 'Apoie esta campanha social pelo FazPonte.',
+    descricao:
+      item.descricao || 'Apoie esta campanha social pelo FazPonte.',
     participacaoLabel: formatarParticipacao(item.tipoParticipacao),
     dataInicio: item.dataInicio || null,
     dataFim: item.dataFim || null,
-    imagem: item.imagemUrl ? item.imagemUrl : imagemFallback,
+
+    // Campanhas da API sem imagem própria usam a mesma imagem neutra
+    // utilizada na página de Campanhas.
+    imagem: item.imagemUrl || IMAGEM_PADRAO,
   }
 }
 
@@ -154,9 +172,12 @@ function mesclarCampanhas(campanhasApi) {
 
   for (const mock of CAMPANHAS_MOCADAS) {
     if (combinadas.length >= 4) break
+
     const jaExisteTitulo = combinadas.some(
-      (c) => c.titulo.toLowerCase() === mock.titulo.toLowerCase()
+      (campanha) =>
+        campanha.titulo.toLowerCase() === mock.titulo.toLowerCase()
     )
+
     if (!jaExisteTitulo) {
       combinadas.push(mock)
     }
@@ -167,12 +188,14 @@ function mesclarCampanhas(campanhasApi) {
 
 function Home() {
   const navigate = useNavigate()
+
   const [busca, setBusca] = useState('')
   const [cidadeFiltro, setCidadeFiltro] = useState('')
   const [categoriaAtiva, setCategoriaAtiva] = useState('')
   const [campanhas, setCampanhas] = useState(CAMPANHAS_MOCADAS)
   const [totalCampanhas, setTotalCampanhas] = useState(128)
   const [carregandoCampanhas, setCarregandoCampanhas] = useState(true)
+
   const [titulosAlternados, setTitulosAlternados] = useState({
     hero: false,
     campanhas: false,
@@ -191,28 +214,36 @@ function Home() {
 
   useEffect(() => {
     const controller = new AbortController()
+
     const baseUrl = (
       import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
     ).replace(/\/$/, '')
+
     const endpoint = `${baseUrl}/campanhas`
 
     async function buscarCampanhas() {
       try {
         setCarregandoCampanhas(true)
+
         const res = await fetch(endpoint, {
           signal: controller.signal,
           headers: { accept: '*/*' },
         })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`)
+        }
 
         const data = await res.json()
         const listaBruta = Array.isArray(data) ? data : []
+
         const ativasApi = listaBruta.filter(
-          (item) => item?.ativo !== false && item?.status !== 'ENCERRADA'
+          (item) =>
+            item?.ativo !== false && item?.status !== 'ENCERRADA'
         )
 
-        const normalizadasApi = ativasApi.map((item, idx) =>
-          normalizarCampanhaApi(item, idx)
+        const normalizadasApi = ativasApi.map((item) =>
+          normalizarCampanhaApi(item)
         )
 
         setCampanhas(mesclarCampanhas(normalizadasApi))
@@ -222,25 +253,38 @@ function Home() {
           setCampanhas(CAMPANHAS_MOCADAS)
         }
       } finally {
-        setCarregandoCampanhas(false)
+        if (!controller.signal.aborted) {
+          setCarregandoCampanhas(false)
+        }
       }
     }
 
     buscarCampanhas()
+
     return () => controller.abort()
   }, [])
 
-  const tickerItens = useMemo(() => [...CAUSAS_TICKER, ...CAUSAS_TICKER], [])
+  const tickerItens = useMemo(
+    () => [...CAUSAS_TICKER, ...CAUSAS_TICKER],
+    []
+  )
 
   function handleBusca(e) {
     e.preventDefault()
+
     const params = new URLSearchParams()
     const termoBusca = busca.trim() || categoriaAtiva
+
     if (termoBusca) params.set('busca', termoBusca)
-    if (cidadeFiltro.trim()) params.set('cidade', cidadeFiltro.trim())
-    if (categoriaAtiva) params.set('categoria', categoriaAtiva)
+    if (cidadeFiltro.trim()) {
+      params.set('cidade', cidadeFiltro.trim())
+    }
+    if (categoriaAtiva) {
+      params.set('categoria', categoriaAtiva)
+    }
 
     const query = params.toString()
+
     navigate(query ? `/campanhas?${query}` : '/campanhas')
   }
 
@@ -253,7 +297,9 @@ function Home() {
         <section className="home-hero">
           <div className="home-hero-grid">
             <div className="home-hero-copy">
-              <span className="home-eyebrow">DOE • PARTICIPE • TRANSFORME</span>
+              <span className="home-eyebrow">
+                DOE • PARTICIPE • TRANSFORME
+              </span>
 
               <h1
                 className={titulosAlternados.hero ? 'is-toggled' : ''}
@@ -275,6 +321,7 @@ function Home() {
                 <Link to="/campanhas" className="home-btn home-btn-primary">
                   VER CAMPANHAS <span>↗</span>
                 </Link>
+
                 <Link to="/ongs" className="home-btn home-btn-outline">
                   SOU UMA ONG
                 </Link>
@@ -312,7 +359,10 @@ function Home() {
           <div className="home-ticker" aria-label="Campanhas e frentes de apoio">
             <div className="home-ticker-track">
               {tickerItens.map((causa, index) => (
-                <span key={`${causa}-${index}`} className="home-ticker-item">
+                <span
+                  key={`${causa}-${index}`}
+                  className="home-ticker-item"
+                >
                   <strong>{causa}</strong>
                   <i aria-hidden="true">✦</i>
                 </span>
@@ -326,6 +376,7 @@ function Home() {
           <div className="campaigns-header">
             <div>
               <span className="campaigns-kicker">AGORA MESMO</span>
+
               <h2
                 className={titulosAlternados.campanhas ? 'is-toggled' : ''}
                 onMouseEnter={() => alternarTitulo('campanhas')}
@@ -354,31 +405,51 @@ function Home() {
                     loading="lazy"
                     decoding="async"
                   />
-                  <span className="campaign-badge">{campanha.tag}</span>
-                  <span className="campaign-status-pill">{campanha.status}</span>
+
+                  <span className="campaign-badge">
+                    {campanha.tag}
+                  </span>
+
+                  {' '}
+
+                  <span className="campaign-status-pill">
+                    {campanha.status}
+                  </span>
                 </div>
 
                 <div className="campaign-body">
                   <span className="campaign-ong">
                     {campanha.ong} • {campanha.origem}
                   </span>
+
                   <h3>{campanha.titulo}</h3>
-                  <p className="campaign-location">{campanha.descricao}</p>
+
+                  <p className="campaign-location">
+                    {campanha.descricao}
+                  </p>
 
                   <div className="campaign-info-row">
                     <span>🤝 {campanha.participacaoLabel}</span>
+
                     {campanha.dataInicio && (
-                      <span>Desde {formatarDataBr(campanha.dataInicio)}</span>
+                      <span>
+                        Desde {formatarDataBr(campanha.dataInicio)}
+                      </span>
                     )}
                   </div>
 
                   <div className="campaign-footer">
                     {campanha.dataFim ? (
-                      <strong>Até {formatarDataBr(campanha.dataFim)}</strong>
+                      <strong>
+                        Até {formatarDataBr(campanha.dataFim)}
+                      </strong>
                     ) : (
                       <strong>Campanha aberta</strong>
                     )}
-                    <span className="campaign-cta">Participar →</span>
+
+                    <span className="campaign-cta">
+                      Participar →
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -386,7 +457,9 @@ function Home() {
           </div>
 
           {carregandoCampanhas && (
-            <p className="campaigns-status">Sincronizando campanhas...</p>
+            <p className="campaigns-status">
+              Sincronizando campanhas...
+            </p>
           )}
         </section>
 
@@ -408,32 +481,41 @@ function Home() {
                 loading="lazy"
                 decoding="async"
               />
+
               <div className="way-overlay">
                 <h3>DOE</h3>
                 <p>Itens, alimentos ou recursos.</p>
               </div>
             </Link>
 
-            <Link to="/campanhas?tipo=voluntariado" className="way-card">
+            <Link
+              to="/campanhas?tipo=voluntariado"
+              className="way-card"
+            >
               <img
                 src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&h=600&fit=crop"
                 alt="Grupo reunido em ação voluntária e comunitária"
                 loading="lazy"
                 decoding="async"
               />
+
               <div className="way-overlay">
                 <h3>SEJA VOLUNTÁRIO</h3>
                 <p>Doe seu tempo e talento.</p>
               </div>
             </Link>
 
-            <Link to="/campanhas?tipo=apadrinhamento" className="way-card">
+            <Link
+              to="/campanhas?tipo=apadrinhamento"
+              className="way-card"
+            >
               <img
                 src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=800&h=600&fit=crop"
                 alt="Mãos segurando um broto verde simbolizando acompanhamento e cuidado"
                 loading="lazy"
                 decoding="async"
               />
+
               <div className="way-overlay">
                 <h3>APADRINHE</h3>
                 <p>Acompanhe alguém de perto.</p>
@@ -452,7 +534,10 @@ function Home() {
           />
 
           <div className="fullbanner-content">
-            <span className="fullbanner-kicker">REDE SOLIDÁRIA FAZPONTE</span>
+            <span className="fullbanner-kicker">
+              REDE SOLIDÁRIA FAZPONTE
+            </span>
+
             <h2
               className={titulosAlternados.banner ? 'is-toggled' : ''}
               onMouseEnter={() => alternarTitulo('banner')}
@@ -469,6 +554,7 @@ function Home() {
               <Link to="/campanhas" className="home-btn home-btn-primary">
                 QUERO PARTICIPAR <span>↗</span>
               </Link>
+
               <Link to="/ongs" className="home-btn home-btn-light">
                 CADASTRAR ONG
               </Link>
@@ -480,7 +566,10 @@ function Home() {
         <section className="home-cause-finder">
           <div className="finder-grid">
             <div className="finder-copy">
-              <span className="finder-kicker">+{totalCampanhas} CAMPANHAS ABERTAS</span>
+              <span className="finder-kicker">
+                +{totalCampanhas} CAMPANHAS ABERTAS
+              </span>
+
               <h2
                 className={titulosAlternados.causa ? 'is-toggled' : ''}
                 onMouseEnter={() => alternarTitulo('causa')}
@@ -491,7 +580,10 @@ function Home() {
                 SUA CAUSA.
               </h2>
 
-              <form className="finder-search-box" onSubmit={handleBusca}>
+              <form
+                className="finder-search-box"
+                onSubmit={handleBusca}
+              >
                 <input
                   type="text"
                   value={busca}
@@ -499,6 +591,7 @@ function Home() {
                   placeholder="Ex.: agasalho, quentinhas, calçados, roupas, cestas"
                   aria-label="Busque por campanha, ONG ou necessidade"
                 />
+
                 <input
                   type="text"
                   value={cidadeFiltro}
@@ -506,6 +599,7 @@ function Home() {
                   placeholder="Sua cidade"
                   aria-label="Sua cidade"
                 />
+
                 <button type="submit">Buscar</button>
               </form>
 
@@ -514,9 +608,13 @@ function Home() {
                   <button
                     key={chip}
                     type="button"
-                    className={`finder-chip ${categoriaAtiva === chip ? 'is-selected' : ''}`}
+                    className={`finder-chip ${
+                      categoriaAtiva === chip ? 'is-selected' : ''
+                    }`}
                     onClick={() =>
-                      setCategoriaAtiva((prev) => (prev === chip ? '' : chip))
+                      setCategoriaAtiva((prev) =>
+                        prev === chip ? '' : chip
+                      )
                     }
                   >
                     {chip}
@@ -538,6 +636,7 @@ function Home() {
           <div className="home-map-wrapper">
             <div className="home-map-heading">
               <span>ENCONTRE INICIATIVAS PERTO DE VOCÊ</span>
+
               <h3
                 className={titulosAlternados.mapa ? 'is-toggled' : ''}
                 onMouseEnter={() => alternarTitulo('mapa')}
@@ -545,11 +644,14 @@ function Home() {
               >
                 A solidariedade está mais perto do que você imagina.
               </h3>
+
               <p>
                 Explore o mapa e descubra ONGs com campanhas de agasalho,
-                quentinhas, roupas, calçados, cestas básicas e Natal perto de você.
+                quentinhas, roupas, calçados, cestas básicas e Natal perto de
+                você.
               </p>
             </div>
+
             <NearbyMap />
           </div>
         </section>

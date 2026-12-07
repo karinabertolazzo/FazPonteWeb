@@ -1,0 +1,48 @@
+.fp-container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.fp-hero-pad {
+  padding-top: 56px;
+  padding-bottom: 28px;
+}
+
+.fp-section-pad {
+  padding-top: 48px;
+  padding-bottom: 64px;
+}
+
+.fp-hero-copy {
+  max-width: 540px;
+}
+
+.fp-h1 {
+  margin: 0;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-weight: 900;
+  font-size: clamp(3.2rem, 5.4vw, 4.8rem);
+  line-height: 0.94;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 650px) {
+  .fp-container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .fp-hero-pad {
+    padding-top: 38px;
+    padding-bottom: 20px;
+  }
+
+  .fp-section-pad {
+    padding-top: 36px;
+    padding-bottom: 48px;
+  }
+}
