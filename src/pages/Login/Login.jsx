@@ -22,7 +22,12 @@ function Login() {
         senha,
       })
 
-      localStorage.setItem('token', resposta.data.token)
+     localStorage.setItem('token', resposta.data.token)
+localStorage.setItem('usuarioId', resposta.data.usuarioId)
+
+if (resposta.data.ongId) {
+  localStorage.setItem('ongId', resposta.data.ongId)
+}
 
       navigate('/')
     } catch (error) {

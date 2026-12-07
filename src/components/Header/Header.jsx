@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import './Header.css'
@@ -32,8 +31,8 @@ function Header() {
         <Link to="/">Início</Link>
         <Link to="/campanhas">Campanhas</Link>
         <Link to="/ongs">ONGs</Link>
-        <a href="/#sobre">Sobre</a>
-        <a href="/#contato">Contato</a>
+        <Link to="/sobre">Sobre</Link>
+        <Link to="/contato">Contato</Link>
       </nav>
 
       <div className="header-actions">
