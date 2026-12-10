@@ -1,7 +1,3 @@
-// src/utils/campanhasUtils.js
-// Formatações compartilhadas entre a lista (cards), a página de detalhes
-// e qualquer outra tela que mostre campanhas.
-
 export const CATEGORIAS = {
   APADRINHAMENTO_NATAL: 'Apadrinhamento de Natal',
   QUENTINHAS_SOLIDARIAS: 'Quentinhas solidárias',
@@ -35,7 +31,7 @@ export function normalizarTipoParticipacao(valor) {
   const raw = String(valor || '')
     .toUpperCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
 
   if (
     raw === 'AMBOS' ||
@@ -73,6 +69,55 @@ export function formatarPeriodo({ modalidade, dataInicio, dataFim }) {
   if (inicio) return `A partir de ${inicio}`
   if (fim) return `Até ${fim}`
   return 'Datas não informadas'
+}
+
+// "14:00" / "14:00:00" -> "14h" ; "14:30" -> "14h30"
+function formatarHora(valor) {
+  const match = String(valor || '').match(/^(\d{1,2}):(\d{2})/)
+  if (!match) return ''
+
+  const hora = String(Number(match[1]))
+  return match[2] === '00' ? `${hora}h` : `${hora}h${match[2]}`
+}
+
+// "14h às 18h". Campanha contínua ou sem horário: texto vazio.
+export function formatarHorario({ modalidade, horarioInicio, horarioFim }) {
+  if (modalidade === 'CONTINUA') return ''
+
+  const inicio = formatarHora(horarioInicio)
+  const fim = formatarHora(horarioFim)
+
+  if (inicio && fim) return `${inicio} às ${fim}`
+  if (inicio) return `A partir das ${inicio}`
+  if (fim) return `Até as ${fim}`
+  return ''
+}
+
+// "2026-12-10T18:00" -> "Participe até 10/12/2026 às 18h".
+// Prazo já vencido -> "Participações encerradas". Sem prazo: texto vazio.
+export function formatarPrazoParticipacao({ prazoParticipacao }) {
+  const match = String(prazoParticipacao || '').match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/
+  )
+  if (!match) return ''
+
+  // Sem hora no prazo: vale até o fim do dia.
+  const limite = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+    match[4] ? Number(match[4]) : 23,
+    match[5] ? Number(match[5]) : 59,
+    59
+  )
+
+  if (limite < new Date()) return 'Participações encerradas'
+
+  const data = formatarData(prazoParticipacao)
+  const hora = formatarHora(String(prazoParticipacao).split('T')[1])
+  return hora
+    ? `Participe até ${data} às ${hora}`
+    : `Participe até ${data}`
 }
 
 // "Nilópolis, RJ" / texto do WhatsApp / "Localização não informada"

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import api from '../../services/api'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
@@ -47,6 +47,8 @@ const campanhaInicial = {
   modalidade: 'CONTINUA',
   dataInicio: '',
   dataFim: '',
+  horarioInicio: '',
+  horarioFim: '',
   prazoParticipacao: '',
   tipoLocal: 'ENDERECO_SEDE',
   localCidade: '',
@@ -69,11 +71,20 @@ function hojeISO() {
 function CadastroCampanha() {
   const navigate = useNavigate()
 
+  // Com :id na URL a tela funciona como edição da campanha.
+  const { id } = useParams()
+  const editando = Boolean(id)
+
   const [dados, setDados] = useState(campanhaInicial)
 
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [carregando, setCarregando] = useState(false)
+  const [carregandoCampanha, setCarregandoCampanha] = useState(editando)
+
+  // Data de início original: na edição, um evento que já começou
+  // não pode ser barrado por "data no passado" se a data não mudou.
+  const [inicioOriginal, setInicioOriginal] = useState('')
 
   const [titulosAlternados, setTitulosAlternados] = useState({
     hero: false,
@@ -97,6 +108,69 @@ function CadastroCampanha() {
   const umDia = dados.modalidade === 'EVENTO_UM_DIA'
   const variosDias = dados.modalidade === 'EVENTO_VARIOS_DIAS'
 
+  const minData =
+    editando && inicioOriginal && inicioOriginal < hoje ? inicioOriginal : hoje
+
+  // Edição: carrega a campanha da própria ONG e preenche o formulário.
+  useEffect(() => {
+    if (!editando) return
+
+    let ativo = true
+
+    async function carregarCampanha() {
+      try {
+        const { data } = await api.get(`/campanhas/minhas/${id}`)
+
+        if (!ativo) return
+
+        // Campanhas antigas podem não ter modalidade: deduz pelas datas.
+        let modalidade = data.modalidade
+        if (!modalidade) {
+          if (!data.dataInicio) modalidade = 'CONTINUA'
+          else if (data.dataInicio === data.dataFim) modalidade = 'EVENTO_UM_DIA'
+          else modalidade = 'EVENTO_VARIOS_DIAS'
+        }
+
+        setInicioOriginal(data.dataInicio || '')
+
+        setDados({
+          titulo: data.titulo || '',
+          descricao: data.descricao || '',
+          tipoCampanha: data.tipoCampanha || 'APADRINHAMENTO_NATAL',
+          tipoParticipacao: data.tipoParticipacao || 'AMBOS',
+          modalidade,
+          dataInicio: data.dataInicio || '',
+          dataFim: data.dataFim || '',
+          horarioInicio: (data.horarioInicio || '').slice(0, 5),
+          horarioFim: (data.horarioFim || '').slice(0, 5),
+          prazoParticipacao: (data.prazoParticipacao || '').slice(0, 16),
+          tipoLocal: data.tipoLocal || 'ENDERECO_SEDE',
+          localCidade: data.localCidade || '',
+          localEstado: data.localEstado || '',
+          localBairro: data.localBairro || '',
+          localRua: data.localRua || '',
+          localNumero: data.localNumero || '',
+          localComplemento: data.localComplemento || '',
+          imagemUrl: data.imagemUrl || '',
+        })
+      } catch (error) {
+        console.error('Erro ao carregar campanha:', error)
+
+        if (ativo) {
+          setErro('Não foi possível carregar a campanha para edição.')
+        }
+      } finally {
+        if (ativo) setCarregandoCampanha(false)
+      }
+    }
+
+    carregarCampanha()
+
+    return () => {
+      ativo = false
+    }
+  }, [editando, id])
+
   function atualizarCampo(event) {
     const { name, value } = event.target
 
@@ -115,6 +189,8 @@ function CadastroCampanha() {
       // Ao mudar a modalidade, as datas começam do zero.
       dataInicio: '',
       dataFim: '',
+      horarioInicio: '',
+      horarioFim: '',
     }))
   }
 
@@ -136,6 +212,10 @@ function CadastroCampanha() {
         : umDia
           ? dados.dataInicio || null
           : dados.dataFim || null,
+
+      // Só eventos têm horário
+      horarioInicio: continua ? null : dados.horarioInicio || null,
+      horarioFim: continua ? null : dados.horarioFim || null,
 
       prazoParticipacao: dados.prazoParticipacao
         ? `${dados.prazoParticipacao}:00`
@@ -164,7 +244,7 @@ function CadastroCampanha() {
     setErro('')
     setSucesso('')
 
-    if (!ongId) {
+    if (!editando && !ongId) {
       setErro(
         'Não encontramos a ONG vinculada ao seu login. Entre novamente na sua conta.'
       )
@@ -186,8 +266,22 @@ function CadastroCampanha() {
       return
     }
 
-    if (!continua && dados.dataInicio < hoje) {
+    if (
+      !continua &&
+      dados.dataInicio < hoje &&
+      !(editando && dados.dataInicio === inicioOriginal)
+    ) {
       setErro('A data de início não pode estar no passado.')
+      return
+    }
+
+    if (!continua && (!dados.horarioInicio || !dados.horarioFim)) {
+      setErro('Informe o horário de início e o horário de término do evento.')
+      return
+    }
+
+    if (!continua && dados.horarioFim <= dados.horarioInicio) {
+      setErro('O horário de término deve ser depois do horário de início.')
       return
     }
 
@@ -231,19 +325,30 @@ function CadastroCampanha() {
     try {
       setCarregando(true)
 
-      await api.post(`/campanhas/ong/${ongId}`, payload)
+      if (editando) {
+        await api.put(`/campanhas/${id}`, payload)
+      } else {
+        await api.post(`/campanhas/ong/${ongId}`, payload)
+      }
 
-      setSucesso('Campanha cadastrada com sucesso!')
+      setSucesso(
+        editando
+          ? 'Campanha atualizada com sucesso!'
+          : 'Campanha cadastrada com sucesso!'
+      )
 
       setTimeout(() => {
-        navigate('/campanhas')
+        // Edição volta para a tela anterior (painel da ONG).
+        navigate(editando ? -1 : '/campanhas')
       }, 1200)
     } catch (error) {
       console.error('Erro ao cadastrar campanha:', error)
 
       const respostaBackend = error.response?.data
 
-      let mensagemErro = 'Não foi possível cadastrar a campanha.'
+      let mensagemErro = editando
+        ? 'Não foi possível salvar as alterações.'
+        : 'Não foi possível cadastrar a campanha.'
 
       if (typeof respostaBackend === 'string') {
         mensagemErro = respostaBackend
@@ -277,6 +382,10 @@ function CadastroCampanha() {
         : 'Datas a definir'
   }
 
+  if (!continua && dados.horarioInicio && dados.horarioFim) {
+    periodoPrevia = `${periodoPrevia} · ${dados.horarioInicio} às ${dados.horarioFim}`
+  }
+
   let localPrevia = 'Sede da ONG'
   if (dados.tipoLocal === 'WHATSAPP') localPrevia = 'Local por WhatsApp'
   if (dados.tipoLocal === 'OUTRO_ENDERECO') {
@@ -300,13 +409,14 @@ function CadastroCampanha() {
                 onMouseEnter={() => alternarTitulo('hero')}
                 style={{ cursor: 'pointer' }}
               >
-                Cadastre
+                {editando ? 'Edite' : 'Cadastre'}
                 <br />
                 sua <span>campanha.</span>
               </h1>
               <p className="cc-lead">
-                Preencha as informações para divulgar uma nova campanha. Ela
-                aparece na lista de campanhas assim que for cadastrada.
+                {editando
+                  ? 'Atualize as informações da sua campanha. As mudanças aparecem na lista de campanhas assim que você salvar.'
+                  : 'Preencha as informações para divulgar uma nova campanha. Ela aparece na lista de campanhas assim que for cadastrada.'}
               </p>
             </div>
 
@@ -343,13 +453,27 @@ function CadastroCampanha() {
 
           <div className="cc-layout">
             <form className="cc-form" onSubmit={cadastrarCampanha}>
-              <p className="cc-eyebrow">Nova campanha</p>
+              <p className="cc-eyebrow">
+                {editando ? 'Editar campanha' : 'Nova campanha'}
+              </p>
+
+              {carregandoCampanha && (
+                <p className="cc-note">Carregando campanha...</p>
+              )}
               <h2
                 className={`cc-form-title ${titulosAlternados.form ? 'is-toggled' : ''}`}
                 onMouseEnter={() => alternarTitulo('form')}
                 style={{ cursor: 'pointer' }}
               >
-                Conte o que <span>vai acontecer</span>
+                {editando ? (
+                  <>
+                    Revise o que <span>vai acontecer</span>
+                  </>
+                ) : (
+                  <>
+                    Conte o que <span>vai acontecer</span>
+                  </>
+                )}
               </h2>
 
               <section className="cc-section">
@@ -499,7 +623,7 @@ function CadastroCampanha() {
                         id="dataInicio"
                         name="dataInicio"
                         type="date"
-                        min={hoje}
+                        min={minData}
                         value={dados.dataInicio}
                         onChange={atualizarCampo}
                         required
@@ -518,7 +642,7 @@ function CadastroCampanha() {
                           id="dataInicio"
                           name="dataInicio"
                           type="date"
-                          min={hoje}
+                          min={minData}
                           value={dados.dataInicio}
                           onChange={atualizarCampo}
                           required
@@ -536,6 +660,40 @@ function CadastroCampanha() {
                           type="date"
                           min={dados.dataInicio || hoje}
                           value={dados.dataFim}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {!continua && (
+                    <>
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="horarioInicio">
+                          Horário de início
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="horarioInicio"
+                          name="horarioInicio"
+                          type="time"
+                          value={dados.horarioInicio}
+                          onChange={atualizarCampo}
+                          required
+                        />
+                      </div>
+
+                      <div className="cc-field">
+                        <label className="cc-label" htmlFor="horarioFim">
+                          Horário de término
+                        </label>
+                        <input
+                          className="cc-input"
+                          id="horarioFim"
+                          name="horarioFim"
+                          type="time"
+                          value={dados.horarioFim}
                           onChange={atualizarCampo}
                           required
                         />
@@ -707,12 +865,20 @@ function CadastroCampanha() {
                 <button
                   className="cc-button"
                   type="submit"
-                  disabled={carregando}
+                  disabled={carregando || carregandoCampanha}
                 >
-                  {carregando ? 'Publicando...' : 'Publicar campanha'}
+                  {carregando
+                    ? editando
+                      ? 'Salvando...'
+                      : 'Publicando...'
+                    : editando
+                      ? 'Salvar alterações'
+                      : 'Publicar campanha'}
                 </button>
                 <p className="cc-actions-note">
-                  Ela ficará visível imediatamente na lista de campanhas.
+                  {editando
+                    ? 'As alterações aparecem na lista de campanhas assim que forem salvas.'
+                    : 'Ela ficará visível imediatamente na lista de campanhas.'}
                 </p>
               </div>
             </form>

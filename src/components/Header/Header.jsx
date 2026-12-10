@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import MenuUsuarioOng from '../MenuUsuarioOng/MenuUsuarioOng'
 import './Header.css'
 
 function Header() {
@@ -8,17 +9,10 @@ function Header() {
   )
 
   const location = useLocation()
-  const navigate = useNavigate()
 
   useEffect(() => {
     setLogado(Boolean(localStorage.getItem('token')))
   }, [location.pathname])
-
-  function sair() {
-    localStorage.removeItem('token')
-    setLogado(false)
-    navigate('/')
-  }
 
   return (
     <header className="header">
@@ -37,13 +31,7 @@ function Header() {
 
       <div className="header-actions">
         {logado ? (
-          <button
-            type="button"
-            className="login-link"
-            onClick={sair}
-          >
-            Sair
-          </button>
+          <MenuUsuarioOng />
         ) : (
           <>
             <Link to="/login" className="login-link">

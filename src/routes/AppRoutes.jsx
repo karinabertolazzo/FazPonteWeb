@@ -10,6 +10,7 @@ import CampanhaDetalhes from '../pages/CampanhaDetalhes/CampanhaDetalhes'
 import Sobre from '../pages/Sobre/Sobre'
 import Contato from '../pages/Contato/Contato'
 import CadastroCampanha from '../pages/CadastroCampanha/CadastroCampanha'
+import PainelOng from '../pages/PainelOng/PainelOng'
 
 function AppRoutes() {
   return (
@@ -24,6 +25,10 @@ function AppRoutes() {
         <Route path="/sobre" element={<Sobre />} />
         <Route path="/contato" element={<Contato />} />
         <Route path="/cadastro-campanha" element={<CadastroCampanha />} />
+        <Route path="/painel-ong" element={<PainelOng />} />
+        <Route path="/painel-ong/campanhas/:id/editar"element={<CadastroCampanha />}/>
+        <Route path="/cadastro-campanha" element={<CadastroCampanha />} />
+        <Route path="/campanhas/:id/editar" element={<CadastroCampanha />} />
       </Routes>
     </BrowserRouter>
   )

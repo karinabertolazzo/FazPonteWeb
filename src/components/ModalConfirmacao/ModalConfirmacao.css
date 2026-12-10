@@ -1,0 +1,82 @@
+.modal-conf-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(48, 35, 77, 0.55);
+}
+
+.modal-conf-caixa {
+  width: 100%;
+  max-width: 440px;
+  padding: 28px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(48, 35, 77, 0.3);
+}
+
+.modal-conf-caixa h3 {
+  margin: 0 0 10px;
+  color: #30234d;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.modal-conf-caixa p {
+  margin: 0 0 24px;
+  color: #777383;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.modal-conf-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.modal-conf-botoes button {
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.modal-conf-botoes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal-conf-cancelar {
+  border-color: #d8c9ed;
+  background: #fff;
+  color: #67459b;
+}
+
+.modal-conf-cancelar:hover:not(:disabled) {
+  background: #f4effb;
+}
+
+.modal-conf-confirmar {
+  background: #e87832;
+  color: #fff;
+}
+
+.modal-conf-confirmar:hover:not(:disabled) {
+  background: #cf6425;
+}
+
+.modal-conf-confirmar.is-perigo {
+  background: #b63b35;
+}
+
+.modal-conf-confirmar.is-perigo:hover:not(:disabled) {
+  background: #962e29;
+}

@@ -7,8 +7,10 @@ import {
   CATEGORIAS,
   diasRestantes,
   formatarCategoria,
+  formatarHorario,
   formatarLocal,
   formatarPeriodo,
+  formatarPrazoParticipacao,
   normalizarTipoParticipacao,
   resumirTexto,
 } from '../../utils/campanhasUtils'
@@ -45,6 +47,8 @@ function normalizarCampanhaApi(item, index) {
     cidade: cidadeEstado,
 
     periodo: formatarPeriodo(item),
+    horario: formatarHorario(item),
+    prazoParticipacao: formatarPrazoParticipacao(item),
     prazoDias: diasRestantes(item.dataFim),
 
     destaque: Boolean(item.destaque),
@@ -601,6 +605,20 @@ function Campanhas() {
                       <p className="campanha-item-city">
                         {`🗓️ ${campanha.periodo}`}
                       </p>
+
+                      {/* Horário (só eventos) */}
+                      {campanha.horario && (
+                        <p className="campanha-item-city">
+                          {`🕒 ${campanha.horario}`}
+                        </p>
+                      )}
+
+                      {/* Prazo para participar (se a ONG definiu) */}
+                      {campanha.prazoParticipacao && (
+                        <p className="campanha-item-city">
+                          {`⏳ ${campanha.prazoParticipacao}`}
+                        </p>
+                      )}
                     </div>
                   </Link>
                 ))}
