@@ -3,100 +3,8 @@ import { Link } from 'react-router-dom'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import api from '../../services/api'
+import { ONGS_MOCADAS, normalizarOngApi } from '../../utils/ongsUtils'
 import './ONGs.css'
-
-const ONGS_MOCADAS = [
-  {
-    id: 'mock-casa-esperanca',
-    origem: 'MOCK',
-    nome: 'CASA ESPERANÇA',
-    iniciais: 'CE',
-    causa: 'CAMPANHA DO AGASALHO',
-    cidade: 'Curitiba, PR',
-    descricao:
-      'Acolhimento, cobertores e agasalhos para pessoas adultas em situação de rua e famílias em vulnerabilidade.',
-    campanhasCount: 4,
-    apoiadoresCount: 520,
-    destaque: true,
-    imagem:
-      'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1100&h=800&fit=crop',
-  },
-  {
-    id: 'mock-instituto-letra-viva',
-    origem: 'MOCK',
-    nome: 'INSTITUTO LETRA VIVA',
-    iniciais: 'IL',
-    causa: 'ARRECADACAO DE ROUPAS',
-    cidade: 'São Paulo, SP',
-    descricao:
-      'Arrecadação e triagem de roupas em bom estado para apoiar adultos e famílias atendidas pela rede.',
-    campanhasCount: 3,
-    apoiadoresCount: 210,
-    destaque: false,
-    imagem:
-      'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=800&h=500&fit=crop',
-  },
-  {
-    id: 'mock-rede-prato-cheio',
-    origem: 'MOCK',
-    nome: 'REDE PRATO CHEIO',
-    iniciais: 'RP',
-    causa: 'CESTAS BÁSICAS',
-    cidade: 'Recife, PE',
-    descricao:
-      'Montagem e entrega de cestas básicas e refeições quentes para famílias da região.',
-    campanhasCount: 6,
-    apoiadoresCount: 1240,
-    destaque: false,
-    imagem:
-      'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&h=500&fit=crop',
-  },
-  {
-    id: 'mock-projeto-crescer',
-    origem: 'MOCK',
-    nome: 'PROJETO CRESCER',
-    iniciais: 'PC',
-    causa: 'APADRINHAMENTO DE NATAL COM CARTINHA',
-    cidade: 'Belo Horizonte, MG',
-    descricao:
-      'Iniciativa de Natal com cartinhas para realizar pedidos solidários de pessoas adultas acompanhadas.',
-    campanhasCount: 2,
-    apoiadoresCount: 98,
-    destaque: false,
-    imagem:
-      'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&h=500&fit=crop',
-  },
-  {
-    id: 'mock-passo-solidario',
-    origem: 'MOCK',
-    nome: 'PASSO SOLIDÁRIO',
-    iniciais: 'PS',
-    causa: 'ARRECADACAO DE CALÇADOS',
-    cidade: 'Porto Alegre, RS',
-    descricao:
-      'Coleta e distribuição de sapatos e tênis em bom estado para trabalhadores e famílias.',
-    campanhasCount: 5,
-    apoiadoresCount: 430,
-    destaque: false,
-    imagem:
-      'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&h=500&fit=crop',
-  },
-  {
-    id: 'mock-cuidar-em-rede',
-    origem: 'MOCK',
-    nome: 'CUIDAR EM REDE',
-    iniciais: 'CR',
-    causa: 'ARRECADACAO DE ITENS DE HIGIENE',
-    cidade: 'Florianópolis, SC',
-    descricao:
-      'Arrecadação de itens de higiene pessoal e alimentos não perecíveis com apoio voluntário.',
-    campanhasCount: 3,
-    apoiadoresCount: 315,
-    destaque: false,
-    imagem:
-      'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?w=800&h=500&fit=crop',
-  },
-]
 
 const CAUSAS_FILTRO = [
   'Todas',
@@ -110,47 +18,11 @@ const CAUSAS_FILTRO = [
   'Arrecadação de itens de higiene',
 ]
 
-function gerarIniciais(nome) {
-  const limpo = String(nome || 'ONG').trim()
-  const partes = limpo.split(/\s+/).filter(Boolean)
-  if (partes.length >= 2) {
-    return `${partes[0][0]}${partes[1][0]}`.toUpperCase()
-  }
-  return limpo.slice(0, 2).toUpperCase()
-}
-
 function normalizarTextoSemAcento(texto) {
   return String(texto || '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-}
-
-function normalizarOngApi(item, index) {
-  const fallback = ONGS_MOCADAS[index % ONGS_MOCADAS.length]
-  const nome = String(item.nome || fallback.nome).toUpperCase()
-  const cidadeMontada =
-    item.cidade && item.estado
-      ? `${item.cidade}, ${item.estado}`
-      : item.cidade || item.localizacao || fallback.cidade
-
-  return {
-    id: item.id != null ? `api-${item.id}` : `api-${index + 1}`,
-    origem: 'API',
-    nome,
-    iniciais: gerarIniciais(nome),
-    causa: String(item.causa || item.areaAtuacao || fallback.causa).toUpperCase(),
-    cidade: cidadeMontada,
-    descricao: item.descricao || fallback.descricao,
-    campanhasCount: Number(
-      item.campanhasCount ?? item.totalCampanhas ?? fallback.campanhasCount
-    ),
-    apoiadoresCount: Number(
-      item.apoiadoresCount ?? item.totalApoiadores ?? fallback.apoiadoresCount
-    ),
-    destaque: Boolean(item.destaque),
-    imagem: item.bannerUrl || item.logoUrl || item.imagem || fallback.imagem,
-  }
 }
 
 function ONGs() {
@@ -161,7 +33,7 @@ function ONGs() {
   const [buscaNome, setBuscaNome] = useState('')
   const [cidadeFiltro, setCidadeFiltro] = useState('')
   const [causaAtiva, setCausaAtiva] = useState('Todas')
-  const [ordenacao, setOrdenacao] = useState('apoiadas')
+  const [ordenacao, setOrdenacao] = useState('campanhas')
   const [limiteVisivel, setLimiteVisivel] = useState(6)
 
   const [titulosAlternados, setTitulosAlternados] = useState({
@@ -186,7 +58,14 @@ function ONGs() {
         setCarregando(true)
         setErro('')
         const resposta = await api.get('/ongs')
-        const listaApi = Array.isArray(resposta.data) ? resposta.data : []
+        const bruto = resposta.data
+        const listaApi = Array.isArray(bruto)
+          ? bruto
+          : Array.isArray(bruto?.data)
+          ? bruto.data
+          : Array.isArray(bruto?.ongs)
+          ? bruto.ongs
+          : []
 
         if (!ativo) return
 
@@ -195,7 +74,7 @@ function ONGs() {
         )
 
         setOngs([...normalizadas, ...ONGS_MOCADAS])
-      } catch (error) {
+      } catch {
         if (ativo) {
           setOngs(ONGS_MOCADAS)
           setErro('Exibindo ONGs disponíveis enquanto a API não responde.')
@@ -257,13 +136,10 @@ function ONGs() {
       return true
     })
 
-    if (ordenacao === 'campanhas') {
-      return [...lista].sort((a, b) => b.campanhasCount - a.campanhasCount)
-    }
     if (ordenacao === 'nome') {
       return [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
     }
-    return [...lista].sort((a, b) => b.apoiadoresCount - a.apoiadoresCount)
+    return [...lista].sort((a, b) => b.campanhasCount - a.campanhasCount)
   }, [ongs, buscaNome, cidadeFiltro, causaAtiva, ordenacao])
 
   const ongsExibidas = useMemo(
@@ -367,13 +243,9 @@ function ONGs() {
                     <strong>{ongDestaque.campanhasCount}</strong>
                     <span>CAMPANHAS</span>
                   </div>
-                  <div>
-                    <strong>{ongDestaque.apoiadoresCount}</strong>
-                    <span>APOIADORES</span>
-                  </div>
                 </div>
 
-                <Link to="/campanhas" className="ongs-featured-btn">
+                <Link to={`/ongs/${ongDestaque.id}`} className="ongs-featured-btn">
                   VER PERFIL <span aria-hidden="true">↗</span>
                 </Link>
               </div>
@@ -408,7 +280,6 @@ function ONGs() {
                 value={ordenacao}
                 onChange={(e) => setOrdenacao(e.target.value)}
               >
-                <option value="apoiadas">Mais apoiadas</option>
                 <option value="campanhas">Mais campanhas</option>
                 <option value="nome">Nome (A-Z)</option>
               </select>
@@ -436,7 +307,11 @@ function ONGs() {
             <>
               <div className="ongs-cards-grid">
                 {ongsExibidas.map((ong) => (
-                  <article key={ong.id} className="ong-directory-card">
+                  <Link
+                    key={ong.id}
+                    to={`/ongs/${ong.id}`}
+                    className="ong-directory-card"
+                  >
                     <div className="ong-directory-media">
                       <img
                         src={ong.imagem}
@@ -464,10 +339,12 @@ function ONGs() {
 
                       <div className="ong-directory-footer">
                         <span>📋 {ong.campanhasCount} campanhas</span>
-                        <span>👥 {ong.apoiadoresCount}</span>
+                        <span className="ong-directory-link-btn">
+                          Ver perfil <span aria-hidden="true">↗</span>
+                        </span>
                       </div>
                     </div>
-                  </article>
+                  </Link>
                 ))}
               </div>
 

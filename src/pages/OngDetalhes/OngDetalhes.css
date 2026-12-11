@@ -1,0 +1,549 @@
+.fp-ong-detalhe-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background: #f8f7f3;
+  color: #1e1e1e;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.fp-ong-detalhe-wrapper *,
+.fp-ong-detalhe-wrapper *::before,
+.fp-ong-detalhe-wrapper *::after {
+  box-sizing: border-box;
+}
+
+.fp-ong-detalhe-main {
+  flex: 1;
+  width: 100%;
+}
+
+/* 1. Topbar */
+.fp-ong-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 7%;
+  background: #f8f7f3;
+  border-bottom: 1px solid #eae5dc;
+}
+
+.fp-ong-breadcrumb {
+  color: #5b5650;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.fp-ong-breadcrumb:hover {
+  color: #f07832;
+}
+
+.fp-ong-badge-topo {
+  color: #8c857d;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* 2. Hero */
+.fp-ong-hero {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  background: #181412;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.fp-ong-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  opacity: 0.45;
+}
+
+.fp-ong-hero-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 56px 7%;
+  background: linear-gradient(
+    90deg,
+    rgba(18, 14, 12, 0.88) 0%,
+    rgba(18, 14, 12, 0.65) 55%,
+    rgba(18, 14, 12, 0.3) 100%
+  );
+}
+
+.fp-ong-hero-inner {
+  max-width: 720px;
+}
+
+.fp-ong-hero-causa {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #f07832;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.fp-ong-titulo {
+  margin: 0 0 12px;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 5.2vw, 4.4rem);
+  line-height: 0.96;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.fp-ong-subtitulo {
+  margin: 0 0 18px;
+  max-width: 540px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.fp-ong-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* 3. Barra de métricas */
+.fp-ong-stats-bar {
+  background: #f8f7f3;
+  padding: 28px 7%;
+  border-bottom: 1px solid #e6e1d8;
+}
+
+.fp-ong-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.fp-ong-stats-grid--duas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fp-ong-stat-item span {
+  display: block;
+  color: #77716a;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.fp-ong-stat-item strong {
+  display: block;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1;
+  color: #191919;
+}
+
+/* 4. Conheça nossa história + Card lateral */
+.fp-ong-historia-section {
+  padding: 52px 7%;
+  border-bottom: 1px solid #e6e1d8;
+}
+
+.fp-ong-historia-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.fp-ong-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #f07832;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.fp-ong-historia-texto h2,
+.fp-ong-campanhas-header h2 {
+  margin: 0 0 16px;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 0.98;
+  text-transform: uppercase;
+  color: #191919;
+}
+
+.fp-ong-historia-texto h2 span,
+.fp-ong-campanhas-header h2 span {
+  color: #f07832;
+}
+
+.fp-ong-historia-texto > p {
+  margin: 0 0 24px;
+  max-width: 620px;
+  color: #5b5650;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.fp-ong-quote {
+  margin: 0;
+  padding: 16px 20px;
+  border-left: 3px solid #f07832;
+  border-radius: 0 10px 10px 0;
+  background: #fff0e5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fp-ong-quote span {
+  color: #f07832;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.fp-ong-quote p {
+  margin: 0;
+  color: #2b2927;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* Card lateral Informações da ONG */
+.fp-ong-info-card {
+  background: #ffffff;
+  border: 1px solid #ece8e0;
+  border-top: 4px solid #f07832;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.04);
+}
+
+.fp-ong-info-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.fp-ong-avatar-quadrado {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f07832;
+  color: #ffffff;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fp-ong-info-header h3 {
+  margin: 0;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  color: #191919;
+}
+
+.fp-ong-info-lista {
+  margin: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ece8e0;
+}
+
+.fp-ong-info-lista dt {
+  color: #77716a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.fp-ong-info-lista dd {
+  margin: 0;
+  color: #191919;
+  font-size: 0.88rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fp-ong-wpp-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 10px;
+  background-color: #25d366;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(37, 211, 102, 0.25);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fp-ong-wpp-btn:hover {
+  background-color: #1ebe5d;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(30, 190, 93, 0.32);
+}
+
+.fp-ong-wpp-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* 5. Campanhas ativas da ONG */
+.fp-ong-campanhas-section {
+  padding: 52px 7% 68px;
+}
+
+.fp-ong-campanhas-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.fp-ong-campanhas-header h2 {
+  margin-bottom: 0;
+}
+
+.fp-ong-campanhas-contador {
+  color: #77716a;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.fp-ong-campanhas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.fp-ong-camp-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #ece8e0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.04);
+}
+
+.fp-ong-camp-media {
+  position: relative;
+  height: 190px;
+  background: #e5ddd2;
+}
+
+.fp-ong-camp-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fp-ong-camp-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #191919;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.fp-ong-camp-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.fp-ong-camp-org {
+  color: #f07832;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.fp-ong-camp-body h3 {
+  margin: 0 0 10px;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: #191919;
+}
+
+.fp-ong-camp-desc {
+  margin: 0 0 16px;
+  color: #6b655f;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.fp-ong-camp-prazo {
+  display: block;
+  padding-top: 12px;
+  margin-bottom: 14px;
+  border-top: 1px solid #f0ece5;
+  color: #77716a;
+  font-size: 0.72rem;
+}
+
+.fp-ong-camp-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: #f07832;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.fp-ong-camp-btn:hover {
+  background: #d85d1a;
+  transform: translateY(-1px);
+}
+
+/* 6. Faixa laranja inferior */
+.fp-ong-cta-banner {
+  background: #f07832;
+  color: #ffffff;
+  padding: 64px 7%;
+}
+
+.fp-ong-cta-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.fp-ong-cta-inner h2 {
+  margin: 0;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(2.2rem, 4.4vw, 3.5rem);
+  line-height: 0.94;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.fp-ong-cta-inner h2 span {
+  color: transparent;
+  -webkit-text-stroke: 1.4px #ffffff;
+}
+
+.fp-ong-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #191919;
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.fp-ong-cta-btn:hover {
+  background: #191919;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.fp-ong-estado {
+  max-width: 600px;
+  margin: 64px auto;
+  padding: 32px;
+  background: #ffffff;
+  border-radius: 16px;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+  .fp-ong-historia-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fp-ong-campanhas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .fp-ong-stats-grid,
+  .fp-ong-stats-grid--duas {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .fp-ong-campanhas-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fp-ong-hero {
+    min-height: 300px;
+  }
+
+  .fp-ong-hero-overlay {
+    padding: 40px 6%;
+  }
+}
