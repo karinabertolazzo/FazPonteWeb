@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '../../services/api'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
+import { urlImagem } from '../../utils/campanhasUtils'
 import './CadastroCampanha.css'
 
 const TIPOS_CAMPANHA = [
@@ -31,6 +32,9 @@ const TIPOS_LOCAL = [
   { valor: 'OUTRO_ENDERECO', rotulo: 'Outro endereço' },
   { valor: 'WHATSAPP', rotulo: 'Combinar por WhatsApp' },
 ]
+
+const TIPOS_IMAGEM = ['image/jpeg', 'image/png', 'image/webp']
+const TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024 // 5 MB
 
 // 2026-12-20 -> 20/12/2026
 function dataBR(iso) {
@@ -85,6 +89,11 @@ function CadastroCampanha() {
   // Data de início original: na edição, um evento que já começou
   // não pode ser barrado por "data no passado" se a data não mudou.
   const [inicioOriginal, setInicioOriginal] = useState('')
+
+  // Imagem: o arquivo só é enviado ao servidor quando a campanha é salva.
+  const [arquivoImagem, setArquivoImagem] = useState(null)
+  const [previaImagem, setPreviaImagem] = useState('')
+  const inputImagem = useRef(null)
 
   const [titulosAlternados, setTitulosAlternados] = useState({
     hero: false,
@@ -171,6 +180,43 @@ function CadastroCampanha() {
     }
   }, [editando, id])
 
+  // Libera a prévia antiga da memória ao trocar de imagem ou sair da tela.
+  useEffect(() => {
+    return () => {
+      if (previaImagem) URL.revokeObjectURL(previaImagem)
+    }
+  }, [previaImagem])
+
+  function escolherImagem(event) {
+    const arquivo = event.target.files?.[0]
+
+    if (!arquivo) return
+
+    if (!TIPOS_IMAGEM.includes(arquivo.type)) {
+      setErro('Escolha uma imagem JPG, PNG ou WebP.')
+      event.target.value = ''
+      return
+    }
+
+    if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
+      setErro('A imagem deve ter no máximo 5 MB.')
+      event.target.value = ''
+      return
+    }
+
+    setErro('')
+    setArquivoImagem(arquivo)
+    setPreviaImagem(URL.createObjectURL(arquivo))
+  }
+
+  function removerImagem() {
+    setArquivoImagem(null)
+    setPreviaImagem('')
+    setDados((anterior) => ({ ...anterior, imagemUrl: '' }))
+
+    if (inputImagem.current) inputImagem.current.value = ''
+  }
+
   function atualizarCampo(event) {
     const { name, value } = event.target
 
@@ -194,7 +240,7 @@ function CadastroCampanha() {
     }))
   }
 
-  function montarPayload() {
+  function montarPayload(imagemUrl) {
     const outroEndereco = dados.tipoLocal === 'OUTRO_ENDERECO'
 
     return {
@@ -234,7 +280,7 @@ function CadastroCampanha() {
         ? dados.localComplemento.trim() || null
         : null,
 
-      imagemUrl: dados.imagemUrl.trim() || null,
+      imagemUrl,
     }
   }
 
@@ -320,10 +366,32 @@ function CadastroCampanha() {
       }
     }
 
-    const payload = montarPayload()
-
     try {
       setCarregando(true)
+
+      // Imagem (opcional): envia o arquivo escolhido e usa o endereço devolvido.
+      let imagemUrl = dados.imagemUrl.trim() || null
+
+      if (arquivoImagem) {
+        try {
+          const formData = new FormData()
+          formData.append('file', arquivoImagem)
+
+          const resposta = await api.post('/imagens', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          })
+
+          imagemUrl = resposta.data.url
+        } catch (error) {
+          console.error('Erro ao enviar imagem:', error)
+          setErro(
+            'Não foi possível enviar a imagem. Use JPG, PNG ou WebP de até 5 MB.'
+          )
+          return
+        }
+      }
+
+      const payload = montarPayload(imagemUrl)
 
       if (editando) {
         await api.put(`/campanhas/${id}`, payload)
@@ -542,19 +610,45 @@ function CadastroCampanha() {
                   </div>
 
                   <div className="cc-field">
-                    <label className="cc-label" htmlFor="imagemUrl">
-                      URL da imagem
+                    <label className="cc-label" htmlFor="imagem">
+                      Imagem da campanha
                       <span className="cc-optional">opcional</span>
                     </label>
                     <input
                       className="cc-input"
-                      id="imagemUrl"
-                      name="imagemUrl"
-                      type="url"
-                      value={dados.imagemUrl}
-                      onChange={atualizarCampo}
-                      placeholder="https://..."
+                      id="imagem"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      ref={inputImagem}
+                      onChange={escolherImagem}
                     />
+                    <p className="cc-hint">
+                      {arquivoImagem
+                        ? arquivoImagem.name
+                        : dados.imagemUrl
+                          ? 'Imagem atual mantida.'
+                          : 'JPG, PNG ou WebP, até 5 MB.'}
+                      {(arquivoImagem || dados.imagemUrl) && (
+                        <>
+                          {' '}
+                          <button
+                            type="button"
+                            onClick={removerImagem}
+                            style={{
+                              border: 'none',
+                              background: 'none',
+                              padding: 0,
+                              color: 'inherit',
+                              font: 'inherit',
+                              textDecoration: 'underline',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Remover imagem
+                          </button>
+                        </>
+                      )}
+                    </p>
                   </div>
 
                   <fieldset className="cc-field cc-field--full">
@@ -888,8 +982,11 @@ function CadastroCampanha() {
 
               <article className="cc-preview">
                 <div className="cc-preview-media">
-                  {dados.imagemUrl.trim() && (
-                    <img src={dados.imagemUrl.trim()} alt="" />
+                  {(previaImagem || dados.imagemUrl.trim()) && (
+                    <img
+                      src={previaImagem || urlImagem(dados.imagemUrl.trim())}
+                      alt=""
+                    />
                   )}
                   <span className="cc-preview-badge">{seloParticipacao}</span>
                 </div>

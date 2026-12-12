@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Header from '../../components/Header/Header'
@@ -13,13 +14,10 @@ import {
   formatarPrazoParticipacao,
   normalizarTipoParticipacao,
   resumirTexto,
+  urlImagem,
 } from '../../utils/campanhasUtils'
 import './Campanhas.css'
 
-const IMAGEM_PADRAO =
-  'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&h=550&fit=crop'
-
-// "Explore por causa" filtra pelo tipo da campanha (enum do backend).
 const CAUSAS_EXPLORAR = Object.entries(CATEGORIAS).map(
   ([valor, label]) => ({ valor, label })
 )
@@ -30,6 +28,9 @@ function normalizarCampanhaApi(item, index) {
   const cidadeEstado = [item.cidade, item.estado]
     .filter(Boolean)
     .join(', ')
+
+  const imagemOriginal = String(item.imagemUrl || '').trim()
+  const imagem = imagemOriginal ? urlImagem(imagemOriginal) : ''
 
   return {
     id: item.id != null ? String(item.id) : `sem-id-${index}`,
@@ -52,7 +53,8 @@ function normalizarCampanhaApi(item, index) {
     prazoDias: diasRestantes(item.dataFim),
 
     destaque: Boolean(item.destaque),
-    imagem: item.imagemUrl || IMAGEM_PADRAO,
+    imagem,
+    imagemPadrao: !imagem,
   }
 }
 
@@ -106,7 +108,6 @@ function Campanhas() {
 
   const [titulosAlternados, setTitulosAlternados] = useState({
     hero: false,
-    destaque: false,
     todas: false,
     causas: false,
   })
@@ -118,7 +119,6 @@ function Campanhas() {
     }))
   }
 
-  // Busca as campanhas na API.
   useEffect(() => {
     let ativo = true
 
@@ -167,7 +167,6 @@ function Campanhas() {
     }
   }, [])
 
-  // Desce automaticamente até a lista quando a página recebe filtros pela URL.
   useEffect(() => {
     const temFiltroNaUrl =
       searchParams.has('busca') ||
@@ -200,10 +199,6 @@ function Campanhas() {
       .slice(0, 3)
   }, [campanhas])
 
-  const campanhaDestaque = useMemo(() => {
-    return campanhas.find((c) => c.destaque) || campanhas[0]
-  }, [campanhas])
-
   const campanhasFiltradas = useMemo(() => {
     const termo = busca.trim().toLowerCase()
     const cidadeTermo = cidadeFiltro.trim().toLowerCase()
@@ -213,10 +208,7 @@ function Campanhas() {
         return false
       }
 
-      if (
-        causaFiltro &&
-        c.categoriaChave !== causaFiltro
-      ) {
+      if (causaFiltro && c.categoriaChave !== causaFiltro) {
         return false
       }
 
@@ -234,9 +226,7 @@ function Campanhas() {
           c.ong.toLowerCase().includes(termo) ||
           c.categoria.toLowerCase().includes(termo)
 
-        if (!encontrou) {
-          return false
-        }
+        if (!encontrou) return false
       }
 
       return true
@@ -278,7 +268,6 @@ function Campanhas() {
       <Header />
 
       <main className="campanhas-page">
-        {/* 1. HERO + CARD TERMINANDO EM BREVE */}
         <section className="campanhas-hero">
           <div className="campanhas-hero-grid">
             <div className="campanhas-hero-copy">
@@ -338,7 +327,6 @@ function Campanhas() {
           </div>
         </section>
 
-        {/* 2. BARRA DE BUSCA E FILTROS */}
         <section
           className="campanhas-filter-bar"
           aria-label="Filtrar campanhas"
@@ -447,10 +435,7 @@ function Campanhas() {
                 <option value="">Causa</option>
 
                 {CAUSAS_EXPLORAR.map((causa) => (
-                  <option
-                    key={causa.valor}
-                    value={causa.valor}
-                  >
+                  <option key={causa.valor} value={causa.valor}>
                     {causa.label}
                   </option>
                 ))}
@@ -459,59 +444,6 @@ function Campanhas() {
           </div>
         </section>
 
-        {/* 3. BANNER CAMPANHA EM DESTAQUE */}
-        {campanhaDestaque && (
-          <section className="campanhas-featured-section">
-            <div className="campanhas-featured-banner">
-              <img
-                src={campanhaDestaque.imagem}
-                alt={campanhaDestaque.titulo}
-                loading="eager"
-                decoding="async"
-              />
-
-              <div className="campanhas-featured-content">
-                <span className="campanhas-featured-badge">
-                  CAMPANHA EM DESTAQUE
-                </span>
-
-                <h2
-                  className={
-                    titulosAlternados.destaque
-                      ? 'is-toggled'
-                      : ''
-                  }
-                  onMouseEnter={() =>
-                    alternarTitulo('destaque')
-                  }
-                  style={{ cursor: 'pointer' }}
-                >
-                  {campanhaDestaque.titulo}
-                </h2>
-
-                <p className="campanhas-featured-meta">
-                  {[
-                    resumirTexto(campanhaDestaque.descricao),
-                    campanhaDestaque.ong,
-                    campanhaDestaque.local,
-                  ]
-                    .filter(Boolean)
-                    .join(' • ')}
-                </p>
-
-                <Link
-                  to={`/campanhas/${campanhaDestaque.id}`}
-                  className="campanhas-featured-btn"
-                >
-                  QUERO PARTICIPAR{' '}
-                  <span aria-hidden="true">↗</span>
-                </Link>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* 4. GRADE TODAS AS CAMPANHAS */}
         <section
           id="todas-as-campanhas"
           className="campanhas-list-section"
@@ -561,14 +493,19 @@ function Campanhas() {
                     to={`/campanhas/${campanha.id}`}
                     className="campanha-item-card"
                   >
-                    {/* Imagem + forma de participação */}
                     <div className="campanha-item-media">
-                      <img
-                        src={campanha.imagem}
-                        alt={campanha.titulo}
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      {campanha.imagemPadrao ? (
+                        <div className="campanha-item-placeholder">
+                          <span>{campanha.categoria}</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={campanha.imagem}
+                          alt={campanha.titulo}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
 
                       <span className="campanha-item-tag">
                         {campanha.tipoLabel}
@@ -576,44 +513,36 @@ function Campanhas() {
                     </div>
 
                     <div className="campanha-item-body">
-                      {/* Categoria */}
                       <span className="campanha-item-ong">
                         {campanha.categoria}
                       </span>
 
-                      {/* Título */}
                       <h3>{campanha.titulo}</h3>
 
-                      {/* ONG responsável */}
                       <p className="campanha-item-city">
                         {campanha.ong}
                       </p>
 
-                      {/* Descrição resumida */}
                       {campanha.descricao && (
                         <p className="campanha-item-city">
                           {resumirTexto(campanha.descricao)}
                         </p>
                       )}
 
-                      {/* Localização */}
                       <p className="campanha-item-city">
                         {`📍 ${campanha.local}`}
                       </p>
 
-                      {/* Período */}
                       <p className="campanha-item-city">
                         {`🗓️ ${campanha.periodo}`}
                       </p>
 
-                      {/* Horário (só eventos) */}
                       {campanha.horario && (
                         <p className="campanha-item-city">
                           {`🕒 ${campanha.horario}`}
                         </p>
                       )}
 
-                      {/* Prazo para participar (se a ONG definiu) */}
                       {campanha.prazoParticipacao && (
                         <p className="campanha-item-city">
                           {`⏳ ${campanha.prazoParticipacao}`}
@@ -645,7 +574,6 @@ function Campanhas() {
           )}
         </section>
 
-        {/* 5. EXPLORE POR CAUSA */}
         <section className="campanhas-causes-section">
           <div className="campanhas-causes-inner">
             <h2
@@ -664,9 +592,7 @@ function Campanhas() {
                   key={causa.valor}
                   type="button"
                   className={`campanha-cause-btn ${
-                    causaFiltro === causa.valor
-                      ? 'is-selected'
-                      : ''
+                    causaFiltro === causa.valor ? 'is-selected' : ''
                   }`}
                   onClick={() =>
                     handleSelecionarCausa(causa.valor)

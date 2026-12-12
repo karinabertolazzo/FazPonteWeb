@@ -1,3 +1,9 @@
+// src/utils/campanhasUtils.js
+import api from '../services/api'
+
+// Formatações compartilhadas entre a lista (cards), a página de detalhes
+// e qualquer outra tela que mostre campanhas.
+
 export const CATEGORIAS = {
   APADRINHAMENTO_NATAL: 'Apadrinhamento de Natal',
   QUENTINHAS_SOLIDARIAS: 'Quentinhas solidárias',
@@ -158,4 +164,17 @@ export function linkWhatsapp(numero) {
       : `55${digitos}`
 
   return `https://wa.me/${comPais}`
+}
+
+// Endereço completo da imagem de uma campanha.
+// Imagens enviadas pelo sistema vêm como "/api/imagens/arquivo.jpg" e
+// precisam do endereço do servidor; links de internet ficam como estão.
+export function urlImagem(valor) {
+  const url = String(valor || '').trim()
+  if (!url) return ''
+
+  if (/^(https?:)?\/\//i.test(url) || /^(data|blob):/i.test(url)) return url
+
+  const origem = new URL(api.defaults.baseURL).origin
+  return `${origem}${url.startsWith('/') ? '' : '/'}${url}`
 }

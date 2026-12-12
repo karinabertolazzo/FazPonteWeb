@@ -1,3 +1,4 @@
+
 @property --border-angle {
   syntax: "<angle>";
   inherits: false;
@@ -416,6 +417,7 @@
     0 26px 38px -4px rgba(196, 62, 6, 0.65),
     0 12px 20px -2px rgba(240, 120, 50, 0.45);
 }
+
 .campaign-media {
   position: relative;
   width: 100%;
@@ -431,6 +433,32 @@
   object-fit: cover;
   object-position: center 22%;
   display: block;
+}
+
+/* PLACEHOLDER PARA CAMPANHAS SEM IMAGEM */
+
+.campaign-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  box-sizing: border-box;
+  background: #f07832;
+  color: #ffffff;
+  text-align: center;
+}
+
+.campaign-placeholder span {
+  max-width: 100%;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 
 .campaign-badge {
@@ -984,6 +1012,8 @@
     padding: 20px;
   }
 }
+
+/* ACESSIBILIDADE: RESPEITAR PREFERÊNCIA DE MOVIMENTO */
 
 @media (prefers-reduced-motion: reduce) {
   .home-ticker-track {

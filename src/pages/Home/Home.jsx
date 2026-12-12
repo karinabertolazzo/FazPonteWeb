@@ -6,6 +6,11 @@ import Footer from '../../components/Footer/Footer'
 import NearbyMap from '../../components/NearbyMap/NearbyMap'
 import hero1 from '../../assets/hero1.jpg'
 import hero2 from '../../assets/hero2.jpg'
+import jeitodeajudar1 from '../../assets/jeitodeajudar1.jpeg'
+import jeitodeajudar2 from '../../assets/jeitodeajudar2.jpeg'
+import jeitodeajudar3 from '../../assets/jeitodeajudar3.jpeg'
+import ajudarnuncafoitaoperto from '../../assets/ajudarnuncafoitaoperto.jpeg'
+import encontresuacausa from '../../assets/encontresuacausa.jpeg'
 import './Home.css'
 
 const CAUSAS_TICKER = [
@@ -19,29 +24,12 @@ const CAUSAS_TICKER = [
   'REDES DE APOIO',
 ]
 
-const IMAGEM_PADRAO =
-  'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&h=550&fit=crop'
-
-const IMAGENS_POR_TIPO = {
-  ARRECADACAO_ROUPAS:
-    'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=700&h=480&fit=crop',
-  ARRECADACAO_AGASALHOS:
-    'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=700&h=480&fit=crop',
-  DISTRIBUICAO_QUENTINHAS:
-    'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=700&h=480&fit=crop',
-  DISTRIBUICAO_CALCADOS:
-    'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700&h=480&fit=crop',
-  CESTAS_BASICAS:
-    'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?w=700&h=480&fit=crop',
-  APADRINHAMENTO_NATAL:
-    'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=700&h=480&fit=crop',
-}
-
 const CAMPANHAS_MOCADAS = [
   {
     id: 'mock-natal-amigos-da-rua',
     origem: 'MOCK',
     tag: 'APADRINHAMENTO',
+    tipoCampanhaNome: 'APADRINHAMENTO DE NATAL',
     status: 'ATIVA',
     ong: 'Amigos da Rua',
     titulo: 'APADRINHAMENTO DE NATAL',
@@ -53,12 +41,13 @@ const CAMPANHAS_MOCADAS = [
     modalidade: 'EVENTO_VARIOS_DIAS',
     dataInicio: '2026-12-01',
     dataFim: '2026-12-23',
-    imagem: IMAGENS_POR_TIPO.APADRINHAMENTO_NATAL,
+    imagemPadrao: true,
   },
   {
     id: 'mock-agasalho',
     origem: 'MOCK',
     tag: 'AGASALHOS',
+    tipoCampanhaNome: 'CAMPANHA DE AGASALHO',
     status: 'ATIVA',
     ong: 'Casa Esperança',
     titulo: 'CAMPANHA DE AGASALHO',
@@ -69,12 +58,13 @@ const CAMPANHAS_MOCADAS = [
     modalidade: 'EVENTO_VARIOS_DIAS',
     dataInicio: '2026-12-01',
     dataFim: '2026-12-29',
-    imagem: IMAGENS_POR_TIPO.ARRECADACAO_AGASALHOS,
+    imagemPadrao: true,
   },
   {
     id: 'mock-quentinhas',
     origem: 'MOCK',
     tag: 'QUENTINHAS',
+    tipoCampanhaNome: 'DISTRIBUIÇÃO DE QUENTINHAS',
     status: 'ATIVA',
     ong: 'Mãos que Alimentam',
     titulo: 'DISTRIBUIÇÃO DE QUENTINHAS',
@@ -86,12 +76,13 @@ const CAMPANHAS_MOCADAS = [
     modalidade: 'EVENTO_VARIOS_DIAS',
     dataInicio: '2026-12-03',
     dataFim: '2026-12-28',
-    imagem: IMAGENS_POR_TIPO.DISTRIBUICAO_QUENTINHAS,
+    imagemPadrao: true,
   },
   {
     id: 'mock-cestas',
     origem: 'MOCK',
     tag: 'CESTAS BÁSICAS',
+    tipoCampanhaNome: 'DISTRIBUIÇÃO DE CESTAS BÁSICAS',
     status: 'ATIVA',
     ong: 'Rede Prato Cheio',
     titulo: 'DISTRIBUIÇÃO DE CESTAS BÁSICAS',
@@ -103,7 +94,7 @@ const CAMPANHAS_MOCADAS = [
     modalidade: 'EVENTO_VARIOS_DIAS',
     dataInicio: '2026-12-02',
     dataFim: '2026-12-22',
-    imagem: IMAGENS_POR_TIPO.CESTAS_BASICAS,
+    imagemPadrao: true,
   },
 ]
 
@@ -129,6 +120,19 @@ function formatarTipoCampanha(tipoCampanha) {
   }
 
   return mapa[tipoCampanha] || String(tipoCampanha).replaceAll('_', ' ')
+}
+
+function nomeCompletoTipoCampanha(tipoCampanha) {
+  const mapa = {
+    ARRECADACAO_ROUPAS: 'ARRECADAÇÃO DE ROUPAS',
+    ARRECADACAO_AGASALHOS: 'CAMPANHA DE AGASALHO',
+    DISTRIBUICAO_QUENTINHAS: 'DISTRIBUIÇÃO DE QUENTINHAS',
+    DISTRIBUICAO_CALCADOS: 'DISTRIBUIÇÃO DE CALÇADOS',
+    CESTAS_BASICAS: 'DISTRIBUIÇÃO DE CESTAS BÁSICAS',
+    APADRINHAMENTO_NATAL: 'APADRINHAMENTO DE NATAL',
+  }
+
+  return mapa[tipoCampanha] || formatarTipoCampanha(tipoCampanha)
 }
 
 function formatarParticipacao(tipoParticipacao) {
@@ -188,10 +192,15 @@ function formatarLocal(campanha) {
 }
 
 function normalizarCampanhaApi(item) {
+  const possuiImagem =
+    typeof item.imagemUrl === 'string' &&
+    item.imagemUrl.trim().length > 0
+
   return {
     id: `api-${item.id}`,
     origem: 'API',
     tag: formatarTipoCampanha(item.tipoCampanha),
+    tipoCampanhaNome: nomeCompletoTipoCampanha(item.tipoCampanha),
     status: item.status || 'ATIVA',
     ong: item.ongNome || 'ONG Parceira',
     titulo: String(item.titulo || 'CAMPANHA SOLIDÁRIA').toUpperCase(),
@@ -204,7 +213,8 @@ function normalizarCampanhaApi(item) {
     modalidade: item.modalidade || '',
     dataInicio: item.dataInicio || null,
     dataFim: item.dataFim || null,
-    imagem: item.imagemUrl || IMAGEM_PADRAO,
+    imagem: possuiImagem ? item.imagemUrl : null,
+    imagemPadrao: !possuiImagem,
   }
 }
 
@@ -361,10 +371,9 @@ function Home() {
                 onMouseEnter={() => alternarTitulo('hero')}
                 style={{ cursor: 'pointer' }}
               >
-                <span>SEJA A PONTE</span>
+                <span>O AMOR</span>
                 <br />
-                ENTRE A VONTADE
-                <br />E A <span className="hero-outline-word">MUDANÇA.</span>
+                FAZ PONTE
               </h1>
 
               <p>
@@ -460,18 +469,26 @@ function Home() {
                 className="campaign-card"
               >
                 <div className="campaign-media">
-                  <img
-                    src={campanha.imagem}
-                    alt={campanha.titulo}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  {campanha.imagemPadrao || !campanha.imagem ? (
+                    <div className="campaign-placeholder">
+                      <span>
+                        {campanha.tipoCampanhaNome ||
+                          campanha.tag ||
+                          campanha.titulo}
+                      </span>
+                    </div>
+                  ) : (
+                    <img
+                      src={campanha.imagem}
+                      alt={`Imagem da campanha ${campanha.titulo}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
 
                   <span className="campaign-badge">
                     {campanha.tag}
                   </span>
-
-                  {' '}
 
                   <span className="campaign-status-pill">
                     {campanha.status}
@@ -527,12 +544,9 @@ function Home() {
           </h2>
 
           <div className="ways-grid">
-            <Link
-              to="/campanhas?tipo=DOACOES"
-              className="way-card"
-            >
+            <Link to="/campanhas?tipo=DOACOES" className="way-card">
               <img
-                src="https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&h=600&fit=crop"
+                src={jeitodeajudar1}
                 alt="Voluntários separando itens, alimentos e recursos para doação"
                 loading="lazy"
                 decoding="async"
@@ -544,12 +558,9 @@ function Home() {
               </div>
             </Link>
 
-            <Link
-              to="/campanhas?tipo=VOLUNTARIADO"
-              className="way-card"
-            >
+            <Link to="/campanhas?tipo=VOLUNTARIADO" className="way-card">
               <img
-                src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&h=600&fit=crop"
+                src={jeitodeajudar2}
                 alt="Grupo reunido em ação voluntária e comunitária"
                 loading="lazy"
                 decoding="async"
@@ -561,20 +572,17 @@ function Home() {
               </div>
             </Link>
 
-            <Link
-              to="/campanhas?busca=apadrinhamento"
-              className="way-card"
-            >
+            <Link to="/campanhas?busca=apadrinhamento" className="way-card">
               <img
-                src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=800&h=600&fit=crop"
-                alt="Mãos segurando um broto verde simbolizando acompanhamento e cuidado"
+                src={jeitodeajudar3}
+                alt="Mentora e jovem conversando e estudando juntos em acompanhamento solidário"
                 loading="lazy"
                 decoding="async"
               />
 
               <div className="way-overlay">
                 <h3>APADRINHE</h3>
-                <p>Acompanhe alguém de perto.</p>
+                <p>Apadrinhe uma cartinha de Natal.</p>
               </div>
             </Link>
           </div>
@@ -583,8 +591,8 @@ function Home() {
         {/* 4. BANNER DE IMPACTO */}
         <section className="home-fullbanner">
           <img
-            src="https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?w=1600&h=900&fit=crop"
-            alt="Comunidade unida em campanhas solidárias e apoio social"
+            src={ajudarnuncafoitaoperto}
+            alt="Voluntários distribuindo doações e apoio solidário na comunidade"
             loading="lazy"
             decoding="async"
           />
@@ -638,10 +646,7 @@ function Home() {
                 SUA CAUSA.
               </h2>
 
-              <form
-                className="finder-search-box"
-                onSubmit={handleBusca}
-              >
+              <form className="finder-search-box" onSubmit={handleBusca}>
                 <input
                   type="text"
                   value={busca}
@@ -677,8 +682,8 @@ function Home() {
 
             <div className="finder-media">
               <img
-                src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=1000&h=800&fit=crop"
-                alt="Mãos unidas em solidariedade para apoiar campanhas sociais"
+                src={encontresuacausa}
+                alt="Voluntários organizando doações de alimentos e agasalhos"
                 loading="lazy"
                 decoding="async"
               />

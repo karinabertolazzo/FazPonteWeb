@@ -11,6 +11,7 @@ import {
   formatarPeriodo,
   formatarPrazoParticipacao,
   linkWhatsapp,
+  urlImagem,
 } from '../../utils/campanhasUtils'
 import './CampanhaDetalhes.css'
 
@@ -149,7 +150,7 @@ function CampanhaDetalhes() {
 
         <section className="fp-detalhe-hero">
           <img
-            src={campanha.imagemUrl || IMAGEM_CAPA_PADRAO}
+            src={urlImagem(campanha.imagemUrl) || IMAGEM_CAPA_PADRAO}
             alt={campanha.titulo}
             className="fp-detalhe-hero-img"
           />

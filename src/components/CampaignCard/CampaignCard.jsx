@@ -1,6 +1,7 @@
 
 import './CampaignCard.css'
 import { Link } from 'react-router-dom'
+import { urlImagem } from '../../utils/campanhasUtils'
 
 function CampaignCard({ campanha }) {
   const tiposCampanha = {
@@ -38,11 +39,40 @@ function CampaignCard({ campanha }) {
     return `${dia}/${mes}/${ano}`
   }
 
+  const tipoFormatado =
+    tiposCampanha[campanha.tipoCampanha] || campanha.tipoCampanha
+
+  // Só considera imagem quando existe um endereço cadastrado.
+  const imagemOriginal = String(campanha.imagemUrl || '').trim()
+  const imagemCampanha = imagemOriginal ? urlImagem(imagemOriginal) : ''
+
+  // Sem imagem cadastrada, apresenta o fundo laranja com o tipo da campanha.
+  const imagemPadrao = !imagemCampanha
+
   return (
     <article className="campaign-card">
+      <div
+        className={`campaign-card-image ${
+          imagemPadrao ? 'imagem-padrao' : ''
+        }`}
+      >
+        {imagemPadrao ? (
+          <div className="campaign-placeholder">
+            <span>{tipoFormatado}</span>
+          </div>
+        ) : (
+          <img
+            src={imagemCampanha}
+            alt={`Imagem da campanha ${campanha.titulo}`}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </div>
+
       <div className="campaign-card-top">
         <span className="campaign-type">
-          {tiposCampanha[campanha.tipoCampanha] || campanha.tipoCampanha}
+          {tipoFormatado}
         </span>
 
         <span className="campaign-status">

@@ -149,11 +149,11 @@ function Sobre() {
                 onMouseLeave={() => setTituloAtivo(null)}
                 onClick={() => toggleTitulo('causes')}
               >
-                DIREITOS IGUAIS
+                MAIS AMOR
                 <br />
-                <span>PROTEÇÃO SOCIAL</span>
+                <span>MENOS DESIGUALDADE</span>
                 <br />
-                <span>MAIS DIGNIDADE</span>
+              
               </h2>
             </div>
           </div>
