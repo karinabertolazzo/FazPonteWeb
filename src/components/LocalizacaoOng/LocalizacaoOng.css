@@ -1,0 +1,81 @@
+.localizacao-ong {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.localizacao-ong__cabecalho h3 {
+  margin: 0 0 8px;
+}
+
+.localizacao-ong__cabecalho p {
+  margin: 0 0 12px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.localizacao-ong__mensagem {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.localizacao-ong__mapa-area {
+  position: relative;
+  width: 100%;
+}
+
+.localizacao-ong__mapa {
+  width: 100%;
+  height: 360px;
+  border-radius: 14px;
+  z-index: 1;
+}
+
+.localizacao-ong__botao-mira {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 450;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #1f2028;
+  color: #7c8cf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.localizacao-ong__botao-mira:hover:not(:disabled) {
+  background: #292b36;
+  color: #9ba8ff;
+  transform: translateY(-1px);
+}
+
+.localizacao-ong__botao-mira:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.localizacao-ong__coordenadas {
+  display: block;
+  margin-top: 8px;
+  color: #666;
+}
+
+@media (max-width: 760px) {
+  .localizacao-ong__mapa {
+    height: 300px;
+  }
+
+  .localizacao-ong__botao-mira {
+    right: 12px;
+    bottom: 12px;
+    width: 40px;
+    height: 40px;
+  }
+}

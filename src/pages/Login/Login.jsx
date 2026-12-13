@@ -18,6 +18,11 @@ function Login() {
     setErro('')
     setCarregando(true)
 
+    // Garante que o login não envia um token antigo ou vencido.
+    localStorage.removeItem('token')
+    localStorage.removeItem('usuarioId')
+    localStorage.removeItem('ongId')
+
     try {
       const resposta = await api.post('/auth/login', {
         emailAcesso,
@@ -26,9 +31,6 @@ function Login() {
 
       localStorage.setItem('token', resposta.data.token)
       localStorage.setItem('usuarioId', resposta.data.usuarioId)
-
-      // Limpa o ongId de um login anterior antes de gravar o novo.
-      localStorage.removeItem('ongId')
 
       if (resposta.data.ongId) {
         localStorage.setItem('ongId', resposta.data.ongId)
@@ -135,7 +137,10 @@ function Login() {
           </form>
 
           <p className="lg-register">
-            Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
+            Ainda não tem conta?{' '}
+            <Link to="/cadastro" state={location.state}>
+              Cadastre-se
+            </Link>
           </p>
         </section>
       </div>

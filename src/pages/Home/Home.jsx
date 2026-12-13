@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
-import NearbyMap from '../../components/NearbyMap/NearbyMap'
+import MapaOngs from '../../components/MapaOngs/MapaOngs'
 import hero1 from '../../assets/hero1.jpg'
 import hero2 from '../../assets/hero2.jpg'
 import jeitodeajudar1 from '../../assets/jeitodeajudar1.jpeg'
@@ -818,7 +818,7 @@ function Home() {
               </p>
             </div>
 
-            <NearbyMap />
+            <MapaOngs comTitulo={false} />
           </div>
         </section>
       </main>

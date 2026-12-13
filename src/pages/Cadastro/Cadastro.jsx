@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
+import SeletorImagem from '../../components/SeletorImagem/SeletorImagem'
+import { enviarImagem } from '../../utils/cartinhasUtils'
 import './Cadastro.css'
 
 const camposONG = {
@@ -30,6 +32,8 @@ function Cadastro() {
   const [senha, setSenha] = useState('')
   const [confirmarSenha, setConfirmarSenha] = useState('')
   const [dadosONG, setDadosONG] = useState(camposONG)
+  const [logoArquivo, setLogoArquivo] = useState(null)
+  const [logoErro, setLogoErro] = useState('')
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [errosCampos, setErrosCampos] = useState({})
@@ -40,6 +44,7 @@ function Cadastro() {
   const requisicaoCEP = useRef(0)
   const camposRefs = useRef({})
   const navigate = useNavigate()
+  const location = useLocation()
 
   function limparErroCampo(nome) {
     setErrosCampos((anterior) => {
@@ -252,14 +257,6 @@ function Cadastro() {
       novosErros.whatsapp = 'Confira o número de WhatsApp informado.'
     }
 
-    if (dadosONG.logoUrl.trim()) {
-      try {
-        new URL(dadosONG.logoUrl)
-      } catch {
-        novosErros.logoUrl = 'Digite uma URL válida.'
-      }
-    }
-
     if (dadosONG.senha.length < 8) {
       novosErros.senha = 'A senha deve ter pelo menos 8 caracteres.'
     } else if (dadosONG.senha.length > 72) {
@@ -306,6 +303,11 @@ function Cadastro() {
 
     setCarregando(true)
 
+    // Garante que nenhum login antigo atrapalhe o novo cadastro.
+    localStorage.removeItem('token')
+    localStorage.removeItem('usuarioId')
+    localStorage.removeItem('ongId')
+
     try {
       if (tipoCadastro === 'AJUDANTE') {
         await api.post('/usuarios', {
@@ -331,9 +333,46 @@ function Cadastro() {
       })
 
       localStorage.setItem('token', respostaLogin.data.token)
+      localStorage.setItem('usuarioId', respostaLogin.data.usuarioId)
+
+      if (respostaLogin.data.ongId) {
+        localStorage.setItem('ongId', respostaLogin.data.ongId)
+      }
+
+      // A logo é opcional e só pode subir depois do login (o envio exige token).
+      // Se falhar, o cadastro continua e a ONG pode enviar a logo no painel.
+      if (tipoCadastro === 'ONG' && logoArquivo) {
+        try {
+          const logoUrl = await enviarImagem(logoArquivo)
+
+          await api.put('/ongs/minha', {
+            nome: dadosONG.nome.trim(),
+            descricao: dadosONG.descricao.trim(),
+            cnpj: dadosONG.cnpj.trim(),
+            emailInstitucional: dadosONG.emailInstitucional.trim(),
+            whatsapp: dadosONG.whatsapp,
+            cep: dadosONG.cep.trim(),
+            estado: dadosONG.estado.trim().toUpperCase(),
+            cidade: dadosONG.cidade,
+            bairro: dadosONG.bairro,
+            rua: dadosONG.rua,
+            numero: dadosONG.numero,
+            complemento: dadosONG.complemento,
+            logoUrl,
+          })
+        } catch (erroLogo) {
+          console.error('Não foi possível salvar a logo no cadastro:', erroLogo)
+        }
+      }
 
       setSucesso('Cadastro realizado! Redirecionando...')
-      navigate('/')
+
+      // Volta para a página que a pessoa tentou abrir; ONG cai no painel.
+      const paginaPedida = location.state?.from?.pathname
+
+      navigate(
+        paginaPedida || (respostaLogin.data.ongId ? '/painel-ong' : '/')
+      )
     } catch (error) {
       if (error.response?.status === 401) {
         setErro('Cadastro realizado, mas não foi possível entrar automaticamente. Faça login com seus dados.')
@@ -582,7 +621,21 @@ function Cadastro() {
                     {campoONG('rua', 'Rua', 'Rua ou avenida')}
                     {campoONG('numero', 'Número', 'Número')}
                     {campoONG('complemento', 'Complemento', 'Sala, bloco, referência', 'text', false, true)}
-                    {campoONG('logoUrl', 'URL da logo', 'https://...', 'url', false, true)}
+
+                    <div className="cad-field cad-field--full">
+                      <SeletorImagem
+                        id="logoArquivo"
+                        rotulo="Logo da ONG (opcional)"
+                        arquivo={logoArquivo}
+                        urlAtual=""
+                        onArquivo={setLogoArquivo}
+                        onErro={setLogoErro}
+                      />
+
+                      {logoErro && (
+                        <small className="cad-field-error">{logoErro}</small>
+                      )}
+                    </div>
                   </div>
                 </div>
 
