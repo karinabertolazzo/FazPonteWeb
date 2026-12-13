@@ -738,6 +738,8 @@
   line-height: 1.7;
 }
 
+/* Os dois cards e a ponte permanecem na horizontal */
+
 .problem-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
@@ -748,6 +750,7 @@
 }
 
 .problem-card {
+  min-width: 0;
   min-height: 225px;
   padding: 30px;
   border: 1px solid #e9e3da;
@@ -789,11 +792,15 @@
   margin: 0;
 }
 
+/* Ponte: sempre horizontal, sem rotação */
+
 .problem-bridge {
   display: flex;
   align-items: center;
   justify-content: center;
   color: #f07832;
+  min-width: 0;
+  transform: none !important;
 }
 
 .problem-bridge svg {
@@ -802,6 +809,7 @@
   max-width: 110px;
   height: auto;
   overflow: visible;
+  transform: none !important;
 }
 
 .problem-solution {
@@ -1119,10 +1127,15 @@
 
   .problem-cards {
     gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr);
   }
 
   .problem-card {
     padding: 25px;
+  }
+
+  .problem-bridge svg {
+    max-width: 80px;
   }
 }
 
@@ -1133,6 +1146,40 @@
 
   .finder-media {
     height: 300px;
+  }
+
+  /* Mantém os três elementos lado a lado no tablet */
+  .problem-cards {
+    grid-template-columns: minmax(0, 1fr) 65px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .problem-card {
+    padding: 22px;
+  }
+
+  .problem-card-label {
+    font-size: 0.58rem;
+    letter-spacing: 1px;
+  }
+
+  .problem-card h3 {
+    font-size: 1.5rem;
+  }
+
+  .problem-card p {
+    font-size: 0.8rem;
+  }
+
+  .problem-bridge {
+    height: auto;
+    transform: none !important;
+  }
+
+  .problem-bridge svg {
+    width: 100%;
+    max-width: 65px;
+    transform: none !important;
   }
 }
 
@@ -1155,23 +1202,34 @@
     max-width: 520px;
   }
 
+  /* Ponte continua horizontal também em telas menores */
   .problem-cards {
-    grid-template-columns: 1fr;
-    max-width: 600px;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) 55px minmax(0, 1fr);
+    max-width: 700px;
+    gap: 10px;
   }
 
   .problem-card {
-    min-height: auto;
+    min-height: 190px;
+    padding: 18px;
+  }
+
+  .problem-card h3 {
+    font-size: 1.35rem;
+  }
+
+  .problem-card p {
+    font-size: 0.76rem;
   }
 
   .problem-bridge {
-    transform: rotate(90deg);
-    height: 70px;
+    height: auto;
+    transform: none !important;
   }
 
   .problem-bridge svg {
-    max-width: 100px;
+    max-width: 55px;
+    transform: none !important;
   }
 
   .problem-solution {
@@ -1238,12 +1296,50 @@
     font-size: 0.86rem;
   }
 
+  /* No celular, cards e ponte continuam em uma única linha */
+  .problem-cards {
+    grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+
   .problem-card {
-    padding: 24px;
+    min-height: 180px;
+    padding: 13px 10px;
+    border-radius: 12px;
+  }
+
+  .problem-card-label {
+    font-size: 0.48rem;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+    margin-bottom: 10px;
   }
 
   .problem-card h3 {
-    font-size: 1.7rem;
+    font-size: clamp(0.95rem, 3.6vw, 1.25rem);
+    line-height: 1.05;
+    overflow-wrap: break-word;
+  }
+
+  .problem-card p {
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
+
+  .problem-bridge {
+    width: 100%;
+    height: auto;
+    transform: none !important;
+  }
+
+  .problem-bridge svg {
+    display: block;
+    width: 100%;
+    max-width: 38px;
+    height: auto;
+    transform: none !important;
   }
 
   .problem-solution {

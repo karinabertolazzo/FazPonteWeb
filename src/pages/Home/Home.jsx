@@ -374,7 +374,7 @@ function Home() {
               >
                 <span>O AMOR</span>
                 <br />
-                FAZ PONTE
+                FAZ A PONTE
               </h1>
 
               <p>
