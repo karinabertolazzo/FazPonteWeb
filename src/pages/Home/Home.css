@@ -1,4 +1,3 @@
-
 @property --border-angle {
   syntax: "<angle>";
   inherits: false;
@@ -115,8 +114,8 @@
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-weight: 900;
   font-size: clamp(3.4rem, 6.2vw, 5.7rem);
-  line-height: 0.93;
-  letter-spacing: 0.5px;
+  line-height: 1.04;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
   color: #191919;
   margin: 0 0 22px;
@@ -363,7 +362,8 @@
 .campaigns-header h2 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: clamp(2.1rem, 4vw, 3.2rem);
-  line-height: 0.95;
+  line-height: 1.04;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: #191919;
   margin: 0;
@@ -516,8 +516,8 @@
 .campaign-body h3 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: 1.25rem;
-  line-height: 1.05;
-  letter-spacing: 0.3px;
+  line-height: 1.08;
+  letter-spacing: 0.5px;
   color: #191919;
   margin: 0 0 6px;
 }
@@ -582,9 +582,10 @@
 .home-ways h2 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: clamp(2.1rem, 4vw, 3.2rem);
+  line-height: 1.06;
   text-align: center;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 1px;
   color: #ffffff;
   margin: 0 0 34px;
   transition: color 0.25s ease;
@@ -669,8 +670,8 @@
 .way-card .way-overlay h3 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: 1.85rem;
-  line-height: 1;
-  letter-spacing: 0.4px;
+  line-height: 1.05;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   color: #ffffff;
   margin: 0 0 5px;
@@ -710,14 +711,16 @@
 .problem-header h2 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: clamp(2.8rem, 5.5vw, 4.7rem);
-  line-height: 0.98;
+  line-height: 1.12;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   color: #191919;
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   transition: color 0.25s ease;
 }
 
 .problem-header h2 span {
+  display: inline-block;
   color: #f07832;
   transition: color 0.25s ease;
 }
@@ -780,7 +783,8 @@
 .problem-card h3 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: clamp(1.55rem, 2.4vw, 2rem);
-  line-height: 1.05;
+  line-height: 1.08;
+  letter-spacing: 0.5px;
   color: #191919;
   margin: 0 0 12px;
 }
@@ -836,7 +840,8 @@
 .problem-solution h3 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: clamp(2rem, 4vw, 3.1rem);
-  line-height: 1.02;
+  line-height: 1.08;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: #ffffff;
   margin: 0 0 15px;
@@ -897,7 +902,7 @@
   position: relative;
   z-index: 1;
   padding: 64px 7%;
-  max-width: 640px;
+  max-width: 680px;
 }
 
 .fullbanner-kicker {
@@ -913,10 +918,11 @@
 .fullbanner-content h2 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: clamp(3rem, 6vw, 5.2rem);
-  line-height: 0.92;
+  line-height: 1.08;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   color: #ffffff;
-  margin: 0 0 26px;
+  margin: 0 0 28px;
   transition: color 0.25s ease;
 }
 
@@ -982,7 +988,8 @@
 .finder-copy h2 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: clamp(2.8rem, 5.2vw, 4.5rem);
-  line-height: 0.94;
+  line-height: 1.05;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
   color: #ffffff;
   margin: 0 0 22px;
@@ -1102,6 +1109,8 @@
 .home-map-heading h3 {
   font-family: "Anton", Impact, "Arial Narrow", sans-serif;
   font-size: clamp(1.6rem, 3vw, 2.3rem);
+  line-height: 1.08;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
   color: #191919;
   margin: 0 0 6px;
