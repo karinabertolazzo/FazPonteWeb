@@ -1,0 +1,296 @@
+.gc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gc-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.gc-topo h3,
+.gc-vazio h3 {
+  margin: 0 0 4px;
+  color: #1a1512;
+  font-size: 20px;
+}
+
+.gc-dica {
+  margin: 0;
+  color: #6c6158;
+  font-size: 14px;
+}
+
+.gc-vazio {
+  padding: 28px;
+  border: 1px dashed #e1ddd7;
+  border-radius: 14px;
+  background: #f9f6f2;
+}
+
+.gc-vazio p {
+  margin: 0 0 16px;
+  color: #6c6158;
+}
+
+.gc-sucesso,
+.gc-erro {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gc-sucesso {
+  background: #eaf7ee;
+  color: #226b3a;
+}
+
+.gc-erro {
+  background: #fdf0ef;
+  color: #b63b35;
+}
+
+.gc-aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff4ec;
+  color: #8a4a1d;
+  font-size: 13px;
+}
+
+/* Botões */
+.gc-botao-principal,
+.gc-botao-secundario,
+.gc-botao-perigo {
+  display: inline-block;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.gc-botao-principal {
+  border: 0;
+  background: #f4741e;
+  color: #fff;
+}
+
+.gc-botao-principal:hover:not(:disabled) {
+  background: #d85a00;
+}
+
+.gc-botao-secundario {
+  border: 1px solid #f4741e;
+  background: #fff;
+  color: #f4741e;
+}
+
+.gc-botao-perigo {
+  border: 1px solid #b63b35;
+  background: #fff;
+  color: #b63b35;
+}
+
+.gc-botao-principal:disabled,
+.gc-botao-secundario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.gc-pequeno {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+/* Formulário */
+.gc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #e1ddd7;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.gc-form h4 {
+  margin: 0;
+  color: #1a1512;
+  font-size: 18px;
+}
+
+.gc-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #1a1512;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gc-form input:not([type='file']),
+.gc-form select,
+.gc-form textarea {
+  padding: 11px 12px;
+  border: 1px solid #e1ddd7;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.gc-form-acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Filtros */
+.gc-filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gc-filtros button {
+  padding: 8px 14px;
+  border: 1px solid #e1ddd7;
+  border-radius: 999px;
+  background: #fff;
+  color: #6c6158;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gc-filtros button.ativo {
+  border-color: #f4741e;
+  background: #f4741e;
+  color: #fff;
+}
+
+/* Lista */
+.gc-lista {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gc-item {
+  display: flex;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid #e1ddd7;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.gc-item-imagem {
+  flex: 0 0 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f9f6f2;
+  font-size: 40px;
+}
+
+.gc-item-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gc-item-corpo {
+  flex: 1;
+  min-width: 0;
+}
+
+.gc-item-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gc-item-cabecalho strong {
+  color: #1a1512;
+  font-size: 16px;
+}
+
+.gc-item-campanha,
+.gc-item-detalhe {
+  margin: 4px 0 0;
+  color: #6c6158;
+  font-size: 13px;
+}
+
+.gc-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gc-status-DISPONIVEL {
+  background: #eaf7ee;
+  color: #226b3a;
+}
+
+.gc-status-APADRINHADA {
+  background: #fff1e6;
+  color: #b4560f;
+}
+
+.gc-status-ENTREGUE {
+  background: #ffe6d1;
+  color: #f4741e;
+}
+
+.gc-padrinho {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f9f6f2;
+  color: #1a1512;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.gc-padrinho a {
+  color: #f4741e;
+  font-weight: 700;
+}
+
+.gc-item-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .gc-item {
+    flex-direction: column;
+  }
+
+  .gc-item-imagem {
+    flex-basis: auto;
+    width: 100%;
+    height: 200px;
+  }
+}

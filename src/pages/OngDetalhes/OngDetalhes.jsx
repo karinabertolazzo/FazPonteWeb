@@ -47,6 +47,11 @@ function OngDetalhes() {
   const [ong, setOng] = useState(null)
   const [campanhasOng, setCampanhasOng] = useState([])
   const [carregando, setCarregando] = useState(true)
+  const [erroLogoSidebar, setErroLogoSidebar] = useState(false)
+
+  useEffect(() => {
+    setErroLogoSidebar(false)
+  }, [id, ong?.imagem])
 
   useEffect(() => {
     let ativo = true
@@ -172,6 +177,7 @@ function OngDetalhes() {
 
   const isDemonstrativo = ong.origem === 'MOCK'
   const linkWhatsApp = montarLinkWhatsApp(ong.telefone, ong.nome)
+  const temLogoPerfil = Boolean(ong.imagem) && !erroLogoSidebar
 
   return (
     <div className="fp-ong-detalhe-wrapper">
@@ -193,11 +199,13 @@ function OngDetalhes() {
 
         {/* 2. Hero da ONG */}
         <section className="fp-ong-hero">
-          <img
-            src={ong.imagem}
-            alt={ong.nome}
-            className="fp-ong-hero-img"
-          />
+          {!ong.isLogo && ong.imagem && (
+            <img
+              src={ong.imagem}
+              alt={ong.nome}
+              className="fp-ong-hero-img"
+            />
+          )}
           <div className="fp-ong-hero-overlay">
             <div className="fp-ong-hero-inner">
               <span className="fp-ong-hero-causa">♡ {ong.causa}</span>
@@ -249,8 +257,21 @@ function OngDetalhes() {
             <aside className="fp-ong-sidebar" aria-label="Informações da ONG">
               <div className="fp-ong-info-card">
                 <div className="fp-ong-info-header">
-                  <div className="fp-ong-avatar-quadrado" aria-hidden="true">
-                    {ong.iniciais}
+                  <div
+                    className={`fp-ong-avatar-quadrado ${
+                      temLogoPerfil ? 'fp-ong-avatar-quadrado--logo' : ''
+                    }`}
+                    aria-hidden={!temLogoPerfil}
+                  >
+                    {temLogoPerfil ? (
+                      <img
+                        src={ong.imagem}
+                        alt={`Logo da ${ong.nome}`}
+                        onError={() => setErroLogoSidebar(true)}
+                      />
+                    ) : (
+                      ong.iniciais
+                    )}
                   </div>
                   <h3>INFORMAÇÕES DA ONG</h3>
                 </div>

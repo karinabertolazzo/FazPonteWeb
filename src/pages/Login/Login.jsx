@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import './Login.css'
 
@@ -11,6 +11,7 @@ function Login() {
   const [carregando, setCarregando] = useState(false)
 
   const navigate = useNavigate()
+  const location = useLocation()
 
   async function fazerLogin(event) {
     event.preventDefault()
@@ -26,11 +27,17 @@ function Login() {
       localStorage.setItem('token', resposta.data.token)
       localStorage.setItem('usuarioId', resposta.data.usuarioId)
 
+      // Limpa o ongId de um login anterior antes de gravar o novo.
+      localStorage.removeItem('ongId')
+
       if (resposta.data.ongId) {
         localStorage.setItem('ongId', resposta.data.ongId)
       }
 
-      navigate('/')
+      // Volta para a página que a pessoa tentou abrir; ONG cai no painel.
+      const paginaPedida = location.state?.from?.pathname
+
+      navigate(paginaPedida || (resposta.data.ongId ? '/painel-ong' : '/'))
     } catch (error) {
       setErro('E-mail ou senha inválidos. Verifique seus dados.')
     } finally {

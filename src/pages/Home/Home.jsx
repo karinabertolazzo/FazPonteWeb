@@ -250,6 +250,7 @@ function Home() {
     hero: false,
     campanhas: false,
     jeitos: false,
+    problema: false,
     banner: false,
     causa: false,
     mapa: false,
@@ -588,7 +589,115 @@ function Home() {
           </div>
         </section>
 
-        {/* 4. BANNER DE IMPACTO */}
+        {/* 4. PROBLEMÁTICA E SOLUÇÃO */}
+        <section className="home-problem">
+          <div className="problem-header">
+            <span className="problem-eyebrow">
+              POR QUE O FAZPONTE EXISTE
+            </span>
+
+            <h2
+              className={titulosAlternados.problema ? 'is-toggled' : ''}
+              onMouseEnter={() => alternarTitulo('problema')}
+              style={{ cursor: 'pointer' }}
+            >
+              DA PROBLEMÁTICA
+              <br />
+              <span>À SOLUÇÃO.</span>
+            </h2>
+
+            <p>
+              A vontade de ajudar existe. Mas nem sempre é fácil encontrar
+              iniciativas que precisam de apoio ou pessoas dispostas a
+              colaborar.
+            </p>
+          </div>
+
+          <div className="problem-cards">
+            <article className="problem-card">
+              <span className="problem-card-label">
+                O LADO DE QUEM QUER AJUDAR
+              </span>
+
+              <h3>PESSOAS QUEREM AJUDAR</h3>
+
+              <p>
+                Mas nem sempre sabem onde encontrar iniciativas confiáveis
+                ou como participar de campanhas solidárias.
+              </p>
+            </article>
+
+            <div className="problem-bridge" aria-hidden="true">
+              <svg
+                viewBox="0 0 120 80"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M8 58H112M15 58C25 58 29 20 60 20C91 20 95 58 105 58"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M28 58V43M44 58V29M60 58V20M76 58V29M92 58V43"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M4 68H116"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+
+            <article className="problem-card">
+              <span className="problem-card-label">
+                O LADO DE QUEM PRECISA DE APOIO
+              </span>
+
+              <h3>ONGs PRECISAM DE APOIO</h3>
+
+              <p>
+                Mas enfrentam dificuldades para divulgar campanhas,
+                organizar necessidades e alcançar pessoas dispostas a
+                colaborar.
+              </p>
+            </article>
+          </div>
+
+          <div className="problem-solution">
+            <span>A SOLUÇÃO</span>
+
+            <h3>
+              O FAZPONTE CONECTA
+              <br />
+              QUEM QUER AJUDAR A QUEM PRECISA.
+            </h3>
+
+            <p>
+              Reunimos ONGs, campanhas e diferentes formas de participação
+              em um só lugar. Assim, fica mais fácil descobrir iniciativas,
+              conhecer suas necessidades e transformar a vontade de ajudar
+              em ação.
+            </p>
+
+            <div className="problem-actions">
+              <Link to="/campanhas" className="home-btn home-btn-dark">
+                ENCONTRAR CAMPANHAS <span>↗</span>
+              </Link>
+
+              <Link to="/ongs" className="home-btn home-btn-light">
+                CONHECER ONGS
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. BANNER DE IMPACTO */}
         <section className="home-fullbanner">
           <img
             src={ajudarnuncafoitaoperto}
@@ -626,7 +735,7 @@ function Home() {
           </div>
         </section>
 
-        {/* 5. BUSCA POR CAMPANHA + MAPA */}
+        {/* 6. BUSCA POR CAMPANHA + MAPA */}
         <section className="home-cause-finder">
           <div className="finder-grid">
             <div className="finder-copy">

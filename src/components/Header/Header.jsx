@@ -1,18 +1,60 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import MenuUsuarioOng from '../MenuUsuarioOng/MenuUsuarioOng'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import api from '../../services/api'
+import MenuUsuario from '../MenuUsuario/MenuUsuario'
 import './Header.css'
 
 function Header() {
   const [logado, setLogado] = useState(
     Boolean(localStorage.getItem('token'))
   )
+  const [nomeOng, setNomeOng] = useState('')
 
   const location = useLocation()
+  const navigate = useNavigate()
 
+  const temOng = Boolean(localStorage.getItem('ongId'))
+
+  function limparSessao() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('usuarioId')
+    localStorage.removeItem('ongId')
+    setLogado(false)
+    setNomeOng('')
+  }
+
+  function sair() {
+    limparSessao()
+    navigate('/')
+  }
+
+  // Atualiza o estado de login a cada troca de página.
   useEffect(() => {
     setLogado(Boolean(localStorage.getItem('token')))
   }, [location.pathname])
+
+  // Busca o nome da ONG para mostrar no menu.
+  useEffect(() => {
+    if (!logado || !temOng) return
+
+    let ativo = true
+
+    api
+      .get('/ongs/minha')
+      .then((resposta) => {
+        if (ativo) setNomeOng(resposta.data?.nome || '')
+      })
+      .catch((error) => {
+        // Token vencido: encerra a sessão.
+        if (ativo && error.response?.status === 401) {
+          limparSessao()
+        }
+      })
+
+    return () => {
+      ativo = false
+    }
+  }, [logado, temOng, location.pathname])
 
   return (
     <header className="header">
@@ -31,7 +73,7 @@ function Header() {
 
       <div className="header-actions">
         {logado ? (
-          <MenuUsuarioOng />
+          <MenuUsuario nome={nomeOng} temOng={temOng} onSair={sair} />
         ) : (
           <>
             <Link to="/login" className="login-link">

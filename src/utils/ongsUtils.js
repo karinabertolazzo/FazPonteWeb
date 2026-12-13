@@ -1,3 +1,5 @@
+import { urlImagem } from './campanhasUtils'
+
 export const ONGS_MOCADAS = [
   {
     id: 'mock-casa-esperanca',
@@ -19,6 +21,7 @@ export const ONGS_MOCADAS = [
     campanhasAtivasCount: 2,
     apoiadoresCount: 520,
     destaque: true,
+    isLogo: false,
     imagem:
       'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&h=700&fit=crop',
   },
@@ -42,6 +45,7 @@ export const ONGS_MOCADAS = [
     campanhasAtivasCount: 1,
     apoiadoresCount: 210,
     destaque: false,
+    isLogo: false,
     imagem:
       'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=1200&h=700&fit=crop',
   },
@@ -64,6 +68,7 @@ export const ONGS_MOCADAS = [
     campanhasAtivasCount: 1,
     apoiadoresCount: 1240,
     destaque: false,
+    isLogo: false,
     imagem:
       'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=1200&h=700&fit=crop',
   },
@@ -87,6 +92,7 @@ export const ONGS_MOCADAS = [
     campanhasAtivasCount: 1,
     apoiadoresCount: 98,
     destaque: false,
+    isLogo: false,
     imagem:
       'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&h=700&fit=crop',
   },
@@ -110,6 +116,7 @@ export const ONGS_MOCADAS = [
     campanhasAtivasCount: 2,
     apoiadoresCount: 430,
     destaque: false,
+    isLogo: false,
     imagem:
       'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&h=700&fit=crop',
   },
@@ -133,6 +140,7 @@ export const ONGS_MOCADAS = [
     campanhasAtivasCount: 1,
     apoiadoresCount: 315,
     destaque: false,
+    isLogo: false,
     imagem:
       'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?w=1200&h=700&fit=crop',
   },
@@ -158,6 +166,12 @@ export function normalizarOngApi(item, index = 0) {
   const totalCampanhas = Number(
     item.campanhasCount ?? item.totalCampanhas ?? fallback.campanhasCount
   )
+
+  const imagemBruta = String(
+    item.bannerUrl || item.logoUrl || item.imagem || ''
+  ).trim()
+  const imagemFormatada = imagemBruta ? urlImagem(imagemBruta) : ''
+  const isLogo = Boolean(imagemFormatada && !item.bannerUrl && item.logoUrl)
 
   return {
     id: item.id != null ? String(item.id) : `api-${index + 1}`,
@@ -191,6 +205,7 @@ export function normalizarOngApi(item, index = 0) {
       item.apoiadoresCount ?? item.totalApoiadores ?? fallback.apoiadoresCount
     ),
     destaque: Boolean(item.destaque),
-    imagem: item.bannerUrl || item.logoUrl || item.imagem || fallback.imagem,
+    isLogo,
+    imagem: imagemFormatada || fallback.imagem,
   }
 }

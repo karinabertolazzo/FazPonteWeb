@@ -75,7 +75,19 @@
   color: #ffffff;
 }
 
-/* 1. HERO + MOSAICO DA REFERÊNCIA + TICKER */
+.home-btn-dark {
+  background: #1e1e1e;
+  color: #ffffff;
+  border: 1.5px solid #1e1e1e;
+}
+
+.home-btn-dark:hover {
+  background: #ffffff;
+  color: #1e1e1e;
+  border-color: #ffffff;
+}
+
+/* 1. HERO + MOSAICO + TICKER */
 
 .home-hero {
   background: #f8f7f3;
@@ -435,8 +447,6 @@
   display: block;
 }
 
-/* PLACEHOLDER PARA CAMPANHAS SEM IMAGEM */
-
 .campaign-placeholder {
   width: 100%;
   height: 100%;
@@ -673,7 +683,174 @@
   color: rgba(255, 255, 255, 0.92);
 }
 
-/* 4. BANNER IMPACTO EM TELA CHEIA */
+/* 4. PROBLEMÁTICA E SOLUÇÃO */
+
+.home-problem {
+  background: #f8f7f3;
+  padding: 82px 7% 86px;
+  color: #1e1e1e;
+}
+
+.problem-header {
+  max-width: 780px;
+  margin: 0 auto 46px;
+  text-align: center;
+}
+
+.problem-eyebrow {
+  display: inline-block;
+  color: #f07832;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.problem-header h2 {
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(2.8rem, 5.5vw, 4.7rem);
+  line-height: 0.98;
+  text-transform: uppercase;
+  color: #191919;
+  margin: 0 0 20px;
+  transition: color 0.25s ease;
+}
+
+.problem-header h2 span {
+  color: #f07832;
+  transition: color 0.25s ease;
+}
+
+.problem-header h2.is-toggled {
+  color: #f07832;
+}
+
+.problem-header h2.is-toggled span {
+  color: #191919;
+}
+
+.problem-header > p {
+  max-width: 650px;
+  margin: 0 auto;
+  color: #625d57;
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.problem-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  max-width: 1050px;
+  margin: 0 auto 42px;
+}
+
+.problem-card {
+  min-height: 225px;
+  padding: 30px;
+  border: 1px solid #e9e3da;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(30, 30, 30, 0.045);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.problem-card:hover {
+  transform: translateY(-5px);
+  border-color: #f07832;
+  box-shadow: 0 18px 34px rgba(240, 120, 50, 0.12);
+}
+
+.problem-card-label {
+  display: block;
+  color: #f07832;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  line-height: 1.5;
+  text-transform: uppercase;
+  margin-bottom: 17px;
+}
+
+.problem-card h3 {
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  line-height: 1.05;
+  color: #191919;
+  margin: 0 0 12px;
+}
+
+.problem-card p {
+  color: #625d57;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.problem-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f07832;
+}
+
+.problem-bridge svg {
+  display: block;
+  width: 100%;
+  max-width: 110px;
+  height: auto;
+  overflow: visible;
+}
+
+.problem-solution {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 38px 42px;
+  border-radius: 20px;
+  background: #f07832;
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 16px 34px rgba(240, 120, 50, 0.2);
+}
+
+.problem-solution > span {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 12px;
+}
+
+.problem-solution h3 {
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin: 0 0 15px;
+}
+
+.problem-solution > p {
+  max-width: 720px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.problem-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* 5. BANNER DE IMPACTO */
 
 .home-fullbanner {
   position: relative;
@@ -769,7 +946,7 @@
   gap: 12px;
 }
 
-/* 5. BUSCA POR CAUSA + MAPA */
+/* 6. BUSCA POR CAUSA + MAPA */
 
 .home-cause-finder {
   background: #f07832;
@@ -933,15 +1110,29 @@
   color: #5f5a55;
 }
 
-/* RESPONSIVO */
+/* RESPONSIVIDADE */
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .campaigns-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .problem-cards {
+    gap: 14px;
+  }
+
+  .problem-card {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 1024px) {
   .finder-grid {
     grid-template-columns: 1fr;
+  }
+
+  .finder-media {
+    height: 300px;
   }
 }
 
@@ -961,10 +1152,38 @@
 
   .ways-grid {
     grid-template-columns: 1fr;
+    max-width: 520px;
+  }
+
+  .problem-cards {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+    gap: 16px;
+  }
+
+  .problem-card {
+    min-height: auto;
+  }
+
+  .problem-bridge {
+    transform: rotate(90deg);
+    height: 70px;
+  }
+
+  .problem-bridge svg {
+    max-width: 100px;
+  }
+
+  .problem-solution {
+    padding: 34px 28px;
   }
 }
 
 @media (max-width: 600px) {
+  .home-hero-grid {
+    padding: 36px 5% 42px;
+  }
+
   .mosaic-stage {
     padding-bottom: 72px;
   }
@@ -986,6 +1205,10 @@
     padding: 12px;
   }
 
+  .home-campaigns {
+    padding: 48px 5%;
+  }
+
   .campaigns-grid {
     grid-template-columns: 1fr;
   }
@@ -993,6 +1216,69 @@
   .campaigns-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .home-ways {
+    padding: 48px 5% 54px;
+  }
+
+  .way-card {
+    height: 280px;
+  }
+
+  .home-problem {
+    padding: 58px 5% 62px;
+  }
+
+  .problem-header {
+    margin-bottom: 32px;
+  }
+
+  .problem-header > p {
+    font-size: 0.86rem;
+  }
+
+  .problem-card {
+    padding: 24px;
+  }
+
+  .problem-card h3 {
+    font-size: 1.7rem;
+  }
+
+  .problem-solution {
+    padding: 30px 20px;
+    border-radius: 16px;
+  }
+
+  .problem-solution > p {
+    font-size: 0.82rem;
+  }
+
+  .problem-actions {
+    flex-direction: column;
+  }
+
+  .problem-actions .home-btn {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .home-fullbanner {
+    min-height: 420px;
+  }
+
+  .fullbanner-content {
+    padding: 48px 5%;
+  }
+
+  .fullbanner-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .home-cause-finder {
+    padding: 48px 5% 56px;
   }
 
   .finder-search-box {
@@ -1008,8 +1294,17 @@
     padding-left: 6px;
   }
 
+  .finder-search-box button {
+    width: 100%;
+  }
+
+  .finder-media {
+    height: 250px;
+  }
+
   .home-map-wrapper {
     padding: 20px;
+    margin-top: 38px;
   }
 }
 
@@ -1024,5 +1319,11 @@
   .mosaic-secondary-card:hover::before {
     animation: none;
     opacity: 1;
+  }
+
+  .home-btn,
+  .problem-card,
+  .way-card img {
+    transition: none;
   }
 }

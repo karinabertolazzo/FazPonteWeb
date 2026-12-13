@@ -1,0 +1,58 @@
+.seletor-imagem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seletor-imagem-rotulo {
+  color: #1a1512;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.seletor-imagem input[type='file'] {
+  padding: 10px;
+  border: 1px dashed #e1ddd7;
+  border-radius: 10px;
+  background: #f9f6f2;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.seletor-imagem-dica {
+  color: #6c6158;
+  font-size: 12px;
+}
+
+.seletor-imagem-previa {
+  margin-top: 6px;
+  max-width: 260px;
+  overflow: hidden;
+  border: 1px solid #e1ddd7;
+  border-radius: 10px;
+  background: #f9f6f2;
+}
+
+.seletor-imagem-previa img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  object-fit: contain;
+}
+
+.seletor-imagem-remover {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 1px solid #b63b35;
+  border-radius: 8px;
+  background: #fff;
+  color: #b63b35;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seletor-imagem-remover:hover {
+  background: #fdf0ef;
+}

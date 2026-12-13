@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../../services/api'
 import ModalConfirmacao from '../../components/ModalConfirmacao/ModalConfirmacao'
+import GerenciarCartinhas from '../../components/Cartinhas/GerenciarCartinhas'
+import SeletorImagem from '../../components/SeletorImagem/SeletorImagem'
+import { enviarImagem } from '../../utils/cartinhasUtils'
 import {
   diasRestantes,
   formatarHorario,
   formatarLocal,
   formatarPeriodo,
   formatarPrazoParticipacao,
+  urlImagem,
 } from '../../utils/campanhasUtils'
 import './PainelOng.css'
 
@@ -41,7 +45,15 @@ function extrairCampanhaAtualizada(respostaData, campanhaAnterior, proximoStatus
 
 function PainelOng() {
   const navigate = useNavigate()
-  const [abaAtiva, setAbaAtiva] = useState('campanhas')
+  // A aba fica na URL (?aba=cartinhas), para o menu do cabeçalho abrir a certa.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const abaUrl = searchParams.get('aba')
+  const abaAtiva =
+    abaUrl === 'perfil' || abaUrl === 'cartinhas' ? abaUrl : 'campanhas'
+
+  function setAbaAtiva(aba) {
+    setSearchParams({ aba })
+  }
   const [menuAberto, setMenuAberto] = useState(false)
   const [ong, setOng] = useState(null)
   const [campanhas, setCampanhas] = useState([])
@@ -53,13 +65,24 @@ function PainelOng() {
   const [erro, setErro] = useState('')
   const [campanhaParaExcluir, setCampanhaParaExcluir] = useState(null)
   const [acaoEmAndamento, setAcaoEmAndamento] = useState(null)
+  const [logoArquivo, setLogoArquivo] = useState(null)
+  const [erroLogo, setErroLogo] = useState('')
 
   useEffect(() => {
     carregarDados()
   }, [])
 
   function sairDaConta() {
-    const chaves = ['token', 'authToken', 'accessToken', 'usuario', 'user', 'ong']
+    const chaves = [
+      'token',
+      'authToken',
+      'accessToken',
+      'usuario',
+      'usuarioId',
+      'ongId',
+      'user',
+      'ong',
+    ]
     chaves.forEach((chave) => {
       localStorage.removeItem(chave)
       sessionStorage.removeItem(chave)
@@ -171,6 +194,19 @@ function PainelOng() {
     setErro('')
 
     try {
+      let logoFinal = ong.logoUrl || ''
+
+      if (logoArquivo) {
+        try {
+          logoFinal = await enviarImagem(logoArquivo)
+        } catch (error) {
+          console.error('Erro ao enviar logo:', error)
+          setErro('Não foi possível enviar a logo. Use JPG, PNG ou WebP de até 5 MB.')
+          setSalvando(false)
+          return
+        }
+      }
+
       const resposta = await api.put('/ongs/minha', {
         nome: ong.nome,
         descricao: ong.descricao,
@@ -184,9 +220,10 @@ function PainelOng() {
         rua: ong.rua,
         numero: ong.numero,
         complemento: ong.complemento,
-        logoUrl: ong.logoUrl,
+        logoUrl: logoFinal || null,
       })
 
+      setLogoArquivo(null)
       setOng(resposta.data?.data || resposta.data)
       setMensagem('Dados da ONG atualizados com sucesso!')
     } catch (error) {
@@ -314,6 +351,19 @@ function PainelOng() {
 
             <button
               type="button"
+              className={`fp-btn fp-btn--ghost ${abaAtiva === 'cartinhas' ? 'is-active' : ''}`}
+              onClick={() => {
+                setAbaAtiva('cartinhas')
+                setMenuAberto(false)
+                setMensagem('')
+                setErro('')
+              }}
+            >
+              Cartinhas
+            </button>
+
+            <button
+              type="button"
               className={`fp-btn fp-btn--ghost ${abaAtiva === 'perfil' ? 'is-active' : ''}`}
               onClick={() => {
                 setAbaAtiva('perfil')
@@ -361,7 +411,13 @@ function PainelOng() {
 
             <p className="fp-breadcrumb">
               Área da ONG <span>/</span>
-              <strong>{abaAtiva === 'campanhas' ? 'Minhas campanhas' : 'Meu perfil'}</strong>
+              <strong>
+                {abaAtiva === 'campanhas'
+                  ? 'Minhas campanhas'
+                  : abaAtiva === 'cartinhas'
+                    ? 'Cartinhas'
+                    : 'Meu perfil'}
+              </strong>
             </p>
           </div>
 
@@ -527,7 +583,7 @@ function PainelOng() {
                         {campanha.imagemUrl && (
                           <img
                             className="fp-campanha-foto"
-                            src={campanha.imagemUrl}
+                            src={urlImagem(campanha.imagemUrl)}
                             alt={campanha.titulo}
                             loading="lazy"
                             decoding="async"
@@ -630,6 +686,12 @@ function PainelOng() {
                   })}
                 </div>
               )}
+            </section>
+          )}
+
+          {abaAtiva === 'cartinhas' && (
+            <section aria-label="Cartinhas de Natal">
+              <GerenciarCartinhas campanhas={campanhas} />
             </section>
           )}
 
@@ -794,15 +856,23 @@ function PainelOng() {
                   </label>
                 </div>
 
-                <label className="fp-field">
-                  URL da logo
-                  <input
-                    className="fp-input"
-                    name="logoUrl"
-                    value={ong?.logoUrl || ''}
-                    onChange={atualizarCampo}
-                  />
-                </label>
+                <SeletorImagem
+                  id="logo-ong"
+                  rotulo="Logo da ONG (opcional)"
+                  arquivo={logoArquivo}
+                  urlAtual={ong?.logoUrl || ''}
+                  onArquivo={setLogoArquivo}
+                  onRemoverAtual={() =>
+                    setOng((atual) => ({ ...atual, logoUrl: '' }))
+                  }
+                  onErro={setErroLogo}
+                />
+
+                {erroLogo && (
+                  <p className="fp-alert fp-alert--error" role="alert">
+                    {erroLogo}
+                  </p>
+                )}
 
                 <div className="fp-perfil-salvar">
                   <button

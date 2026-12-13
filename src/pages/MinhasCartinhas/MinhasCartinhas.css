@@ -1,0 +1,167 @@
+.mc {
+  width: min(900px, calc(100% - 32px));
+  margin: 40px auto 60px;
+}
+
+.mc h1 {
+  margin: 0 0 6px;
+  color: #30234d;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.mc-sub {
+  margin: 0 0 22px;
+  color: #5d5870;
+}
+
+.mc-sucesso,
+.mc-erro {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mc-sucesso {
+  background: #eaf7ee;
+  color: #226b3a;
+}
+
+.mc-erro {
+  background: #fdf0ef;
+  color: #b63b35;
+}
+
+.mc-vazio {
+  padding: 32px;
+  border: 1px dashed #b9a9d6;
+  border-radius: 14px;
+  background: #faf8ff;
+  text-align: center;
+}
+
+.mc-lista {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mc-item {
+  display: flex;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid #e4dcf2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(48, 35, 77, 0.06);
+}
+
+.mc-imagem {
+  flex: 0 0 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #faf8ff;
+  font-size: 44px;
+}
+
+.mc-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mc-corpo {
+  flex: 1;
+  min-width: 0;
+}
+
+.mc-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mc-cabecalho strong {
+  color: #30234d;
+  font-size: 18px;
+}
+
+.mc-detalhe {
+  margin: 6px 0 0;
+  color: #5d5870;
+  font-size: 14px;
+}
+
+.mc-detalhe a {
+  color: #67459b;
+  font-weight: 700;
+}
+
+.mc-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mc-status-APADRINHADA {
+  background: #fff1e6;
+  color: #b4560f;
+}
+
+.mc-status-ENTREGUE {
+  background: #efe9f8;
+  color: #67459b;
+}
+
+.mc-acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.mc-botao,
+.mc-botao-secundario {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mc-botao {
+  border: 0;
+  background: #e87832;
+  color: #fff;
+}
+
+.mc-botao-secundario {
+  border: 1px solid #b63b35;
+  background: #fff;
+  color: #b63b35;
+}
+
+@media (max-width: 600px) {
+  .mc-item {
+    flex-direction: column;
+  }
+
+  .mc-imagem {
+    flex-basis: auto;
+    width: 100%;
+    height: 220px;
+  }
+}

@@ -1,5 +1,6 @@
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+
+import RotaProtegida from '../components/RotaProtegida/RotaProtegida'
 
 import Home from '../pages/Home/Home'
 import Login from '../pages/Login/Login'
@@ -12,25 +13,58 @@ import Contato from '../pages/Contato/Contato'
 import CadastroCampanha from '../pages/CadastroCampanha/CadastroCampanha'
 import PainelOng from '../pages/PainelOng/PainelOng'
 import OngDetalhes from '../pages/OngDetalhes/OngDetalhes'
+import MinhasCartinhas from '../pages/MinhasCartinhas/MinhasCartinhas'
 
 function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Páginas públicas */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/cadastro" element={<Cadastro />} />
         <Route path="/campanhas" element={<Campanhas />} />
         <Route path="/ongs" element={<ONGs />} />
+        <Route path="/ongs/:id" element={<OngDetalhes />} />
         <Route path="/campanhas/:id" element={<CampanhaDetalhes />} />
         <Route path="/sobre" element={<Sobre />} />
         <Route path="/contato" element={<Contato />} />
-        <Route path="/cadastro-campanha" element={<CadastroCampanha />} />
-        <Route path="/painel-ong" element={<PainelOng />} />
-        <Route path="/painel-ong/campanhas/:id/editar"element={<CadastroCampanha />}/>
-        <Route path="/cadastro-campanha" element={<CadastroCampanha />} />
-        <Route path="/campanhas/:id/editar" element={<CadastroCampanha />} />
-        <Route path="/ongs/:id" element={<OngDetalhes />} />
+
+        {/* Área da ONG: exige login como responsável de ONG */}
+        <Route
+          path="/cadastro-campanha"
+          element={
+            <RotaProtegida somenteOng>
+              <CadastroCampanha />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/campanhas/:id/editar"
+          element={
+            <RotaProtegida somenteOng>
+              <CadastroCampanha />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/painel-ong"
+          element={
+            <RotaProtegida somenteOng>
+              <PainelOng />
+            </RotaProtegida>
+          }
+        />
+
+        {/* Padrinho: qualquer pessoa logada */}
+        <Route
+          path="/minhas-cartinhas"
+          element={
+            <RotaProtegida>
+              <MinhasCartinhas />
+            </RotaProtegida>
+          }
+        />
       </Routes>
     </BrowserRouter>
   )

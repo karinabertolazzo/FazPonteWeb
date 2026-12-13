@@ -254,6 +254,7 @@ function ONGs() {
                 <img
                   src={ongDestaque.imagem}
                   alt={ongDestaque.nome}
+                  className={ongDestaque.isLogo ? 'is-logo' : ''}
                   loading="eager"
                   decoding="async"
                 />
@@ -316,6 +317,7 @@ function ONGs() {
                       <img
                         src={ong.imagem}
                         alt={ong.nome}
+                        className={ong.isLogo ? 'is-logo' : ''}
                         loading="lazy"
                         decoding="async"
                       />

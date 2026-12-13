@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
+import CartinhasCampanha from '../../components/Cartinhas/CartinhasCampanha'
 import api from '../../services/api'
 import {
   PARTICIPACAO_LABEL,
@@ -132,6 +133,7 @@ function CampanhaDetalhes() {
   const nomeOng = campanha.ongNome || 'Organização parceira'
   const localOng =
     [campanha.cidade, campanha.estado].filter(Boolean).join(', ') || localTexto
+  const temCartinhas = campanha.tipoCampanha === 'APADRINHAMENTO_NATAL'
 
   return (
     <div className="fp-detalhe-wrapper">
@@ -302,6 +304,13 @@ function CampanhaDetalhes() {
             </aside>
           </div>
         </section>
+
+        {temCartinhas && (
+          <CartinhasCampanha
+            campanhaId={campanha.id || id}
+            encerrada={prazo === 'Participações encerradas'}
+          />
+        )}
 
         <section className="fp-detalhe-cta-faixa">
           <div className="fp-detalhe-cta-inner">
