@@ -304,6 +304,7 @@
 .ongs-list-section {
   width: 100%;
   padding: 24px 7% 72px;
+  scroll-margin-top: 90px;
 }
 
 .ongs-list-header {
@@ -683,7 +684,6 @@
 
   /* CELULAR: palavras só de contorno ficam com preenchimento sólido,
    para continuarem legíveis mesmo com o modo escuro do navegador */
-@media (max-width: 650px) {
   .ongs-hero-inner h1 .ongs-outline-word {
     color: #f07832;
     -webkit-text-stroke: 0;
@@ -693,5 +693,4 @@
     color: #ffffff;
     -webkit-text-stroke: 0;
   }
-}
 }

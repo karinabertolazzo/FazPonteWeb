@@ -607,7 +607,7 @@ function Home() {
                 ENCONTRAR CAMPANHAS <span>↗</span>
               </Link>
 
-              <Link to="/ongs" className="home-btn home-btn-light">
+              <Link to="/ongs#lista-ongs" className="home-btn home-btn-light">
                 CONHECER ONGS
               </Link>
             </div>

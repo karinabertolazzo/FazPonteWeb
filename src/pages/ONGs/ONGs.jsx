@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import api from '../../services/api'
@@ -55,6 +55,8 @@ function contarCampanhasPorOng(listaCampanhas) {
 }
 
 function ONGs() {
+  const { hash } = useLocation()
+
   const [ongs, setOngs] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -120,6 +122,25 @@ function ONGs() {
       ativo = false
     }
   }, [])
+
+  useEffect(() => {
+    if (carregando) return
+
+    if (hash === '#todas-as-ongs') {
+      const timer = setTimeout(() => {
+        document
+          .getElementById('todas-as-ongs')
+          ?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          })
+      }, 100)
+
+      return () => clearTimeout(timer)
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [hash, carregando])
 
   const ongDestaque = useMemo(() => {
     if (ongs.length === 0) return null
