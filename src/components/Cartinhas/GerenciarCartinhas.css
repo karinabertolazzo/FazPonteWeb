@@ -219,6 +219,19 @@
   min-width: 0;
 }
 
+/*
+- ALINHAMENTO DOS CONTEÚDOS
+- Título, subtítulo, detalhes e botões passam
+- a respeitar o mesmo espaçamento interno.
+ */
+.gc-item-cabecalho,
+.gc-item-campanha,
+.gc-item-detalhe,
+.gc-item-acoes {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
 .gc-item-cabecalho {
   display: flex;
   align-items: center;
@@ -261,9 +274,13 @@
   color: #f4741e;
 }
 
+/* Informações do padrinho */
 .gc-padrinho {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 10px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 10px;
   background: #f9f6f2;
   color: #1a1512;
@@ -271,11 +288,63 @@
   line-height: 1.5;
 }
 
-.gc-padrinho a {
-  color: #f4741e;
+.gc-padrinho-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gc-padrinho-dado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gc-padrinho-espera {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff1e6;
+  color: #b4560f;
+  font-size: 12px;
   font-weight: 700;
 }
 
+.gc-padrinho-data {
+  color: #6c6158;
+  font-size: 12px;
+}
+
+.gc-padrinho-whatsapp-wrap {
+  margin-top: 2px;
+}
+
+.gc-padrinho-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #eaf9f0;
+  border: 1px solid #b7ebc9;
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.gc-padrinho-whatsapp svg {
+  color: #25d366;
+  flex-shrink: 0;
+}
+
+.gc-padrinho-whatsapp:hover {
+  background: #dcfce7;
+}
+
+/* Ações */
 .gc-item-acoes {
   display: flex;
   gap: 8px;
@@ -286,11 +355,81 @@
 @media (max-width: 600px) {
   .gc-item {
     flex-direction: column;
+    gap: 12px;
+    padding: 12px;
   }
 
   .gc-item-imagem {
     flex-basis: auto;
     width: 100%;
-    height: 200px;
+    height: 185px;
   }
+
+  .gc-item-cabecalho,
+  .gc-item-campanha,
+  .gc-item-detalhe,
+  .gc-item-acoes {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .gc-filtros {
+    gap: 6px;
+  }
+
+  .gc-filtros button {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .gc-padrinho {
+    gap: 6px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .gc-padrinho-linha {
+    gap: 6px;
+  }
+
+  .gc-padrinho-whatsapp {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .gc-item-acoes {
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .gc-item-acoes .gc-pequeno {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+  }
+
+  .cc-button-secondary {
+  padding: 14px 24px;
+  border: 1.5px solid #e1ddd7;
+  border-radius: 999px;
+  background: #fff;
+  color: #6c6158;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.cc-button-secondary:hover:not(:disabled) {
+  border-color: #1a1512;
+  color: #1a1512;
+}
+
+.cc-button-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 }

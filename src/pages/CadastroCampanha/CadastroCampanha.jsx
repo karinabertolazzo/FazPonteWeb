@@ -36,7 +36,6 @@ const TIPOS_LOCAL = [
 const TIPOS_IMAGEM = ['image/jpeg', 'image/png', 'image/webp']
 const TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024 // 5 MB
 
-// 2026-12-20 -> 20/12/2026
 function dataBR(iso) {
   if (!iso) return ''
   const [ano, mes, dia] = iso.split('-')
@@ -46,7 +45,7 @@ function dataBR(iso) {
 const campanhaInicial = {
   titulo: '',
   descricao: '',
-  tipoCampanha: 'APADRINHAMENTO_NATAL',
+  tipoCampanha: '',
   tipoParticipacao: 'AMBOS',
   modalidade: 'CONTINUA',
   dataInicio: '',
@@ -64,7 +63,6 @@ const campanhaInicial = {
   imagemUrl: '',
 }
 
-// Data de hoje no formato YYYY-MM-DD (fuso local, sem usar toISOString).
 function hojeISO() {
   const agora = new Date()
   const mes = String(agora.getMonth() + 1).padStart(2, '0')
@@ -72,10 +70,23 @@ function hojeISO() {
   return `${agora.getFullYear()}-${mes}-${dia}`
 }
 
+function criarItemCartinha(arquivo, previaUrl) {
+  const nomeBase = (arquivo.name || '')
+    .replace(/\.[^/.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+  return {
+    idLocal: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    titulo: nomeBase,
+    sugestaoPresente: '',
+    arquivo,
+    previaUrl,
+  }
+}
+
 function CadastroCampanha() {
   const navigate = useNavigate()
 
-  // Com :id na URL a tela funciona como edição da campanha.
   const { id } = useParams()
   const editando = Boolean(id)
 
@@ -83,17 +94,21 @@ function CadastroCampanha() {
 
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
+  const [novoTipoPendente, setNovoTipoPendente] = useState('')
   const [carregando, setCarregando] = useState(false)
   const [carregandoCampanha, setCarregandoCampanha] = useState(editando)
 
-  // Data de início original: na edição, um evento que já começou
-  // não pode ser barrado por "data no passado" se a data não mudou.
   const [inicioOriginal, setInicioOriginal] = useState('')
 
-  // Imagem: o arquivo só é enviado ao servidor quando a campanha é salva.
   const [arquivoImagem, setArquivoImagem] = useState(null)
   const [previaImagem, setPreviaImagem] = useState('')
   const inputImagem = useRef(null)
+
+  // Cartinhas já salvas na campanha (na edição) e novas cartinhas a adicionar
+  const [cartinhasExistentes, setCartinhasExistentes] = useState([])
+  const [cartinhasParaRemover, setCartinhasParaRemover] = useState([])
+  const [cartinhasRascunho, setCartinhasRascunho] = useState([])
+  const inputCartinhas = useRef(null)
 
   const [titulosAlternados, setTitulosAlternados] = useState({
     hero: false,
@@ -113,6 +128,7 @@ function CadastroCampanha() {
   const ongId = localStorage.getItem('ongId')
   const hoje = hojeISO()
 
+  const ehApadrinhamentoNatal = dados.tipoCampanha === 'APADRINHAMENTO_NATAL'
   const continua = dados.modalidade === 'CONTINUA'
   const umDia = dados.modalidade === 'EVENTO_UM_DIA'
   const variosDias = dados.modalidade === 'EVENTO_VARIOS_DIAS'
@@ -120,7 +136,6 @@ function CadastroCampanha() {
   const minData =
     editando && inicioOriginal && inicioOriginal < hoje ? inicioOriginal : hoje
 
-  // Edição: carrega a campanha da própria ONG e preenche o formulário.
   useEffect(() => {
     if (!editando) return
 
@@ -132,7 +147,6 @@ function CadastroCampanha() {
 
         if (!ativo) return
 
-        // Campanhas antigas podem não ter modalidade: deduz pelas datas.
         let modalidade = data.modalidade
         if (!modalidade) {
           if (!data.dataInicio) modalidade = 'CONTINUA'
@@ -141,11 +155,12 @@ function CadastroCampanha() {
         }
 
         setInicioOriginal(data.dataInicio || '')
+        setNovoTipoPendente('')
 
         setDados({
           titulo: data.titulo || '',
           descricao: data.descricao || '',
-          tipoCampanha: data.tipoCampanha || 'APADRINHAMENTO_NATAL',
+          tipoCampanha: data.tipoCampanha || '',
           tipoParticipacao: data.tipoParticipacao || 'AMBOS',
           modalidade,
           dataInicio: data.dataInicio || '',
@@ -162,6 +177,20 @@ function CadastroCampanha() {
           localComplemento: data.localComplemento || '',
           imagemUrl: data.imagemUrl || '',
         })
+
+        if (data.tipoCampanha === 'APADRINHAMENTO_NATAL') {
+          try {
+            const respCartinhas = await api.get(`/cartinhas/campanha/${id}`)
+            if (ativo) {
+              setCartinhasExistentes(
+                Array.isArray(respCartinhas.data) ? respCartinhas.data : []
+              )
+              setCartinhasParaRemover([])
+            }
+          } catch (errCartinhas) {
+            console.error('Erro ao carregar cartinhas da campanha:', errCartinhas)
+          }
+        }
       } catch (error) {
         console.error('Erro ao carregar campanha:', error)
 
@@ -180,12 +209,30 @@ function CadastroCampanha() {
     }
   }, [editando, id])
 
-  // Libera a prévia antiga da memória ao trocar de imagem ou sair da tela.
   useEffect(() => {
     return () => {
       if (previaImagem) URL.revokeObjectURL(previaImagem)
     }
   }, [previaImagem])
+
+  useEffect(() => {
+    return () => {
+      cartinhasRascunho.forEach((item) => {
+        if (item.previaUrl) URL.revokeObjectURL(item.previaUrl)
+      })
+    }
+  }, [cartinhasRascunho])
+
+  useEffect(() => {
+    if (!novoTipoPendente) return
+    function aoPressionarEsc(e) {
+      if (e.key === 'Escape') {
+        setNovoTipoPendente('')
+      }
+    }
+    window.addEventListener('keydown', aoPressionarEsc)
+    return () => window.removeEventListener('keydown', aoPressionarEsc)
+  }, [novoTipoPendente])
 
   function escolherImagem(event) {
     const arquivo = event.target.files?.[0]
@@ -217,6 +264,71 @@ function CadastroCampanha() {
     if (inputImagem.current) inputImagem.current.value = ''
   }
 
+  function escolherCartinhas(event) {
+    const arquivos = Array.from(event.target.files || [])
+    if (arquivos.length === 0) return
+
+    const validos = []
+    for (const arquivo of arquivos) {
+      if (!TIPOS_IMAGEM.includes(arquivo.type)) {
+        setErro('Todas as cartinhas devem ser JPG, PNG ou WebP.')
+        event.target.value = ''
+        return
+      }
+      if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
+        setErro('Cada imagem de cartinha deve ter no máximo 5 MB.')
+        event.target.value = ''
+        return
+      }
+      validos.push(criarItemCartinha(arquivo, URL.createObjectURL(arquivo)))
+    }
+
+    setErro('')
+    setCartinhasRascunho((anterior) => [...anterior, ...validos])
+    event.target.value = ''
+  }
+
+  function atualizarCartinhaItem(idLocal, campo, valor) {
+    setCartinhasRascunho((anterior) =>
+      anterior.map((item) =>
+        item.idLocal === idLocal ? { ...item, [campo]: valor } : item
+      )
+    )
+  }
+
+  function removerCartinhaItem(idLocal) {
+    setCartinhasRascunho((anterior) => {
+      const alvo = anterior.find((item) => item.idLocal === idLocal)
+      if (alvo?.previaUrl) URL.revokeObjectURL(alvo.previaUrl)
+      return anterior.filter((item) => item.idLocal !== idLocal)
+    })
+  }
+
+  function marcarCartinhaExistenteParaRemocao(cartinhaId) {
+    const totalRestante =
+      cartinhasExistentes.length -
+      cartinhasParaRemover.length -
+      1 +
+      cartinhasRascunho.length
+
+    if (totalRestante < 1) {
+      setErro('A campanha precisa manter pelo menos 1 cartinha.')
+      return
+    }
+
+    setErro('')
+    setCartinhasParaRemover((anterior) =>
+      anterior.includes(cartinhaId) ? anterior : [...anterior, cartinhaId]
+    )
+  }
+
+  function desfazerRemocaoCartinhaExistente(cartinhaId) {
+    setErro('')
+    setCartinhasParaRemover((anterior) =>
+      anterior.filter((itemId) => itemId !== cartinhaId)
+    )
+  }
+
   function atualizarCampo(event) {
     const { name, value } = event.target
 
@@ -226,13 +338,66 @@ function CadastroCampanha() {
     }))
   }
 
+  async function trocarTipoCampanha(event) {
+    const tipoAnterior = dados.tipoCampanha
+    const novoTipo = event.target.value
+
+    if (
+      tipoAnterior === 'APADRINHAMENTO_NATAL' &&
+      novoTipo !== 'APADRINHAMENTO_NATAL'
+    ) {
+      setNovoTipoPendente(novoTipo)
+      return
+    }
+
+    setDados((anterior) => ({
+      ...anterior,
+      tipoCampanha: novoTipo,
+    }))
+
+    if (
+      novoTipo === 'APADRINHAMENTO_NATAL' &&
+      editando &&
+      id &&
+      cartinhasExistentes.length === 0
+    ) {
+      try {
+        const respCartinhas = await api.get(`/cartinhas/campanha/${id}`)
+        setCartinhasExistentes(
+          Array.isArray(respCartinhas.data) ? respCartinhas.data : []
+        )
+      } catch (error) {
+        console.error('Erro ao carregar cartinhas da campanha:', error)
+      }
+    }
+  }
+
+  function confirmarTrocaDeCategoria() {
+    if (!novoTipoPendente) return
+
+    cartinhasRascunho.forEach((item) => {
+      if (item.previaUrl) URL.revokeObjectURL(item.previaUrl)
+    })
+    setCartinhasRascunho([])
+    setCartinhasParaRemover([])
+
+    setDados((anterior) => ({
+      ...anterior,
+      tipoCampanha: novoTipoPendente,
+    }))
+    setNovoTipoPendente('')
+  }
+
+  function cancelarTrocaDeCategoria() {
+    setNovoTipoPendente('')
+  }
+
   function trocarModalidade(event) {
     const modalidade = event.target.value
 
     setDados((anterior) => ({
       ...anterior,
       modalidade,
-      // Ao mudar a modalidade, as datas começam do zero.
       dataInicio: '',
       dataFim: '',
       horarioInicio: '',
@@ -240,10 +405,26 @@ function CadastroCampanha() {
     }))
   }
 
-  function montarPayload(imagemUrl) {
+  function cancelarEdicao() {
+    setNovoTipoPendente('')
+    navigate(-1)
+  }
+
+  async function enviarArquivoImagem(arquivo) {
+    const formData = new FormData()
+    formData.append('file', arquivo)
+
+    const resposta = await api.post('/imagens', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+
+    return resposta.data.url
+  }
+
+  function montarPayload(imagemUrl, cartinhasEnviadas = []) {
     const outroEndereco = dados.tipoLocal === 'OUTRO_ENDERECO'
 
-    return {
+    const payload = {
       titulo: dados.titulo.trim(),
       descricao: dados.descricao.trim(),
 
@@ -251,7 +432,6 @@ function CadastroCampanha() {
       tipoParticipacao: dados.tipoParticipacao,
       modalidade: dados.modalidade,
 
-      // Contínua: sem datas. Um dia: início = fim.
       dataInicio: continua ? null : dados.dataInicio || null,
       dataFim: continua
         ? null
@@ -259,7 +439,6 @@ function CadastroCampanha() {
           ? dados.dataInicio || null
           : dados.dataFim || null,
 
-      // Só eventos têm horário
       horarioInicio: continua ? null : dados.horarioInicio || null,
       horarioFim: continua ? null : dados.horarioFim || null,
 
@@ -282,6 +461,12 @@ function CadastroCampanha() {
 
       imagemUrl,
     }
+
+    if (!editando && dados.tipoCampanha === 'APADRINHAMENTO_NATAL') {
+      payload.cartinhas = cartinhasEnviadas
+    }
+
+    return payload
   }
 
   async function cadastrarCampanha(event) {
@@ -297,9 +482,36 @@ function CadastroCampanha() {
       return
     }
 
+    if (!dados.tipoCampanha) {
+      setErro('Escolha o tipo da campanha.')
+      return
+    }
+
     if (!dados.titulo.trim() || !dados.descricao.trim()) {
       setErro('Preencha o título e a descrição da campanha.')
       return
+    }
+
+    if (ehApadrinhamentoNatal) {
+      const totalCartinhasFinais =
+        cartinhasExistentes.length -
+        cartinhasParaRemover.length +
+        cartinhasRascunho.length
+
+      if (totalCartinhasFinais < 1) {
+        setErro(
+          'Adicione pelo menos uma imagem de cartinha para campanhas de Apadrinhamento de Natal.'
+        )
+        return
+      }
+
+      const semNome = cartinhasRascunho.some((item) => !item.titulo.trim())
+      if (semNome) {
+        setErro(
+          'Informe o nome (e idade, se houver) de quem escreveu cada cartinha.'
+        )
+        return
+      }
     }
 
     if (umDia && !dados.dataInicio) {
@@ -369,19 +581,11 @@ function CadastroCampanha() {
     try {
       setCarregando(true)
 
-      // Imagem (opcional): envia o arquivo escolhido e usa o endereço devolvido.
       let imagemUrl = dados.imagemUrl.trim() || null
 
       if (arquivoImagem) {
         try {
-          const formData = new FormData()
-          formData.append('file', arquivoImagem)
-
-          const resposta = await api.post('/imagens', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-          })
-
-          imagemUrl = resposta.data.url
+          imagemUrl = await enviarArquivoImagem(arquivoImagem)
         } catch (error) {
           console.error('Erro ao enviar imagem:', error)
           setErro(
@@ -391,10 +595,41 @@ function CadastroCampanha() {
         }
       }
 
-      const payload = montarPayload(imagemUrl)
+      let cartinhasEnviadas = []
+      if (ehApadrinhamentoNatal && cartinhasRascunho.length > 0) {
+        try {
+          cartinhasEnviadas = await Promise.all(
+            cartinhasRascunho.map(async (item) => {
+              const urlCartinha = await enviarArquivoImagem(item.arquivo)
+              return {
+                titulo: item.titulo.trim(),
+                sugestaoPresente: item.sugestaoPresente.trim() || null,
+                imagemUrl: urlCartinha,
+              }
+            })
+          )
+        } catch (error) {
+          console.error('Erro ao enviar imagem de cartinha:', error)
+          setErro(
+            'Não foi possível enviar uma ou mais imagens das cartinhas. Verifique o tamanho (até 5 MB) e o formato.'
+          )
+          return
+        }
+      }
+
+      const payload = montarPayload(imagemUrl, cartinhasEnviadas)
 
       if (editando) {
         await api.put(`/campanhas/${id}`, payload)
+
+        if (ehApadrinhamentoNatal) {
+          for (const cartinhaId of cartinhasParaRemover) {
+            await api.delete(`/cartinhas/${cartinhaId}`)
+          }
+          for (const novaCartinha of cartinhasEnviadas) {
+            await api.post(`/cartinhas/campanha/${id}`, novaCartinha)
+          }
+        }
       } else {
         await api.post(`/campanhas/ong/${ongId}`, payload)
       }
@@ -406,7 +641,6 @@ function CadastroCampanha() {
       )
 
       setTimeout(() => {
-        // Edição volta para a tela anterior (painel da ONG).
         navigate(editando ? -1 : '/campanhas')
       }, 1200)
     } catch (error) {
@@ -434,9 +668,9 @@ function CadastroCampanha() {
     }
   }
 
-  const tipoCampanhaRotulo = TIPOS_CAMPANHA.find(
-    (item) => item.valor === dados.tipoCampanha
-  )?.rotulo
+  const tipoCampanhaRotulo =
+    TIPOS_CAMPANHA.find((item) => item.valor === dados.tipoCampanha)?.rotulo ||
+    'Tipo da campanha'
   const seloParticipacao = TIPOS_PARTICIPACAO.find(
     (item) => item.valor === dados.tipoParticipacao
   )?.selo
@@ -462,6 +696,10 @@ function CadastroCampanha() {
         .filter(Boolean)
         .join(', ') || 'Endereço a definir'
   }
+
+  const rotuloNovaCategoria =
+    TIPOS_CAMPANHA.find((item) => item.valor === novoTipoPendente)?.rotulo ||
+    'outra categoria'
 
   return (
     <div className="cc-page">
@@ -598,9 +836,10 @@ function CadastroCampanha() {
                       id="tipoCampanha"
                       name="tipoCampanha"
                       value={dados.tipoCampanha}
-                      onChange={atualizarCampo}
+                      onChange={trocarTipoCampanha}
                       required
                     >
+                      <option value="">Escolha o tipo</option>
                       {TIPOS_CAMPANHA.map((item) => (
                         <option key={item.valor} value={item.valor}>
                           {item.rotulo}
@@ -650,6 +889,194 @@ function CadastroCampanha() {
                       )}
                     </p>
                   </div>
+
+                  {ehApadrinhamentoNatal && (
+                    <div className="cc-field cc-field--full">
+                      <label className="cc-label" htmlFor="imagensCartinhas">
+                        {editando
+                          ? 'Cartinhas da campanha (mínimo 1)'
+                          : 'Imagens das cartinhas (mínimo 1)'}
+                      </label>
+
+                      {editando && cartinhasExistentes.length > 0 && (
+                        <div style={{ marginBottom: '0.75rem', display: 'grid', gap: '0.5rem' }}>
+                          {cartinhasExistentes.map((cartinha) => {
+                            const marcada = cartinhasParaRemover.includes(cartinha.id)
+                            const podeRemover = cartinha.status === 'DISPONIVEL'
+                            return (
+                              <div
+                                key={cartinha.id}
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  gap: '0.75rem',
+                                  padding: '0.6rem 0.75rem',
+                                  border: '1px solid rgba(0,0,0,0.12)',
+                                  borderRadius: '8px',
+                                  opacity: marcada ? 0.55 : 1,
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                                  {cartinha.imagemUrl && (
+                                    <img
+                                      src={urlImagem(cartinha.imagemUrl)}
+                                      alt={cartinha.titulo}
+                                      style={{
+                                        width: '44px',
+                                        height: '44px',
+                                        objectFit: 'cover',
+                                        borderRadius: '6px',
+                                      }}
+                                    />
+                                  )}
+                                  <div>
+                                    <strong>{cartinha.titulo}</strong>
+                                    {marcada && (
+                                      <span style={{ marginLeft: '0.5rem', fontSize: '0.85rem' }}>
+                                        (será removida ao salvar)
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {podeRemover ? (
+                                  marcada ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        desfazerRemocaoCartinhaExistente(cartinha.id)
+                                      }
+                                      style={{
+                                        border: 'none',
+                                        background: 'none',
+                                        color: 'inherit',
+                                        textDecoration: 'underline',
+                                        cursor: 'pointer',
+                                      }}
+                                    >
+                                      Desfazer
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        marcarCartinhaExistenteParaRemocao(cartinha.id)
+                                      }
+                                      style={{
+                                        border: 'none',
+                                        background: 'none',
+                                        color: 'inherit',
+                                        textDecoration: 'underline',
+                                        cursor: 'pointer',
+                                      }}
+                                    >
+                                      Remover
+                                    </button>
+                                  )
+                                ) : (
+                                  <span style={{ fontSize: '0.85rem' }}>
+                                    Já reservada/entregue
+                                  </span>
+                                )}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
+
+                      <input
+                        className="cc-input"
+                        id="imagensCartinhas"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        ref={inputCartinhas}
+                        onChange={escolherCartinhas}
+                      />
+                      <p className="cc-hint">
+                        Selecione uma ou mais imagens (JPG, PNG ou WebP, até 5 MB cada). Na imagem, use só o primeiro nome e a idade da pessoa atendida — sem sobrenome, endereço ou foto.
+                      </p>
+
+                      {cartinhasRascunho.length > 0 && (
+                        <div style={{ marginTop: '0.75rem', display: 'grid', gap: '0.75rem' }}>
+                          {cartinhasRascunho.map((item) => (
+                            <div
+                              key={item.idLocal}
+                              style={{
+                                display: 'flex',
+                                gap: '0.75rem',
+                                alignItems: 'flex-start',
+                                padding: '0.75rem',
+                                border: '1px solid rgba(0,0,0,0.12)',
+                                borderRadius: '8px',
+                              }}
+                            >
+                              <img
+                                src={item.previaUrl}
+                                alt={item.titulo || 'Cartinha'}
+                                style={{
+                                  width: '64px',
+                                  height: '64px',
+                                  objectFit: 'cover',
+                                  borderRadius: '6px',
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <div style={{ flex: 1, display: 'grid', gap: '0.5rem' }}>
+                                <label className="cc-label">
+                                  Nome (e idade) de quem escreveu a cartinha
+                                  <input
+                                    className="cc-input"
+                                    type="text"
+                                    value={item.titulo}
+                                    onChange={(e) =>
+                                      atualizarCartinhaItem(
+                                        item.idLocal,
+                                        'titulo',
+                                        e.target.value
+                                      )
+                                    }
+                                    placeholder="Ex.: Maria, 8 anos"
+                                    required
+                                  />
+                                </label>
+                                <label className="cc-label">
+                                  Sugestão de presente (opcional)
+                                  <input
+                                    className="cc-input"
+                                    type="text"
+                                    value={item.sugestaoPresente}
+                                    onChange={(e) =>
+                                      atualizarCartinhaItem(
+                                        item.idLocal,
+                                        'sugestaoPresente',
+                                        e.target.value
+                                      )
+                                    }
+                                    placeholder="Ex.: Tênis tamanho 30"
+                                  />
+                                </label>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removerCartinhaItem(item.idLocal)}
+                                style={{
+                                  border: 'none',
+                                  background: 'none',
+                                  color: 'inherit',
+                                  textDecoration: 'underline',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                Remover
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <fieldset className="cc-field cc-field--full">
                     <legend>Como as pessoas podem participar?</legend>
@@ -969,6 +1396,18 @@ function CadastroCampanha() {
                       ? 'Salvar alterações'
                       : 'Publicar campanha'}
                 </button>
+
+                {editando && (
+                  <button
+                    className="cc-button-secondary"
+                    type="button"
+                    disabled={carregando}
+                    onClick={cancelarEdicao}
+                  >
+                    Cancelar
+                  </button>
+                )}
+
                 <p className="cc-actions-note">
                   {editando
                     ? 'As alterações aparecem na lista de campanhas assim que forem salvas.'
@@ -1045,6 +1484,44 @@ function CadastroCampanha() {
           </div>
         </div>
       </main>
+
+      {novoTipoPendente && (
+        <div
+          className="cc-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cc-modal-titulo"
+          onClick={cancelarTrocaDeCategoria}
+        >
+          <div className="cc-modal" onClick={(e) => e.stopPropagation()}>
+            <p className="cc-eyebrow">Atenção</p>
+            <h3 id="cc-modal-titulo" className="cc-modal-title">
+              Alterar categoria para <span>{rotuloNovaCategoria}</span>?
+            </h3>
+            <p className="cc-modal-text">
+              Ao alterar a categoria desta campanha de Apadrinhamento de Natal
+              para outra opção e salvar, as cartinhas adicionadas ou vinculadas
+              serão removidas.
+            </p>
+            <div className="cc-modal-actions">
+              <button
+                type="button"
+                className="cc-button"
+                onClick={confirmarTrocaDeCategoria}
+              >
+                Sim, alterar categoria
+              </button>
+              <button
+                type="button"
+                className="cc-button-secondary"
+                onClick={cancelarTrocaDeCategoria}
+              >
+                Manter Natal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../services/api'
@@ -24,13 +23,21 @@ const FORM_VAZIO = {
   imagemUrl: '',
 }
 
-// Aba "Cartinhas" do painel da ONG.
-// campanhas: lista de campanhas da ONG (a mesma do painel).
+function diasAguardando(dataIso) {
+  if (!dataIso) return null
+  const data = new Date(dataIso)
+  if (Number.isNaN(data.getTime())) return null
+  const diffMs = Date.now() - data.getTime()
+  const dias = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+  return dias < 0 ? 0 : dias
+}
+
 function GerenciarCartinhas({ campanhas }) {
   const [cartinhas, setCartinhas] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [mensagem, setMensagem] = useState('')
   const [erro, setErro] = useState('')
+  const [imagensQuebradas, setImagensQuebradas] = useState({})
 
   const [formAberto, setFormAberto] = useState(false)
   const [form, setForm] = useState(FORM_VAZIO)
@@ -43,20 +50,16 @@ function GerenciarCartinhas({ campanhas }) {
   const [paraEntregar, setParaEntregar] = useState(null)
   const [processando, setProcessando] = useState(false)
 
-  // Só campanhas de apadrinhamento de Natal aceitam cartinhas.
   const campanhasNatal = useMemo(
     () => campanhas.filter((c) => c.tipoCampanha === 'APADRINHAMENTO_NATAL'),
     [campanhas]
-  )
-
-  const campanhasAtivasNatal = campanhasNatal.filter(
-    (c) => c.status === 'ATIVA'
   )
 
   async function carregar() {
     try {
       const resposta = await api.get('/cartinhas/ong/minhas')
       setCartinhas(Array.isArray(resposta.data) ? resposta.data : [])
+      setImagensQuebradas({})
     } catch (error) {
       console.error('Erro ao carregar cartinhas:', error)
       setErro(mensagemDeErro(error, 'Não foi possível carregar as cartinhas.'))
@@ -77,17 +80,6 @@ function GerenciarCartinhas({ campanhas }) {
   function falhar(error, padrao) {
     setMensagem('')
     setErro(mensagemDeErro(error, padrao))
-  }
-
-  function abrirNova() {
-    setForm({
-      ...FORM_VAZIO,
-      campanhaId: campanhasAtivasNatal[0]?.id || '',
-    })
-    setArquivo(null)
-    setMensagem('')
-    setErro('')
-    setFormAberto(true)
   }
 
   function abrirEdicao(cartinha) {
@@ -118,16 +110,13 @@ function GerenciarCartinhas({ campanhas }) {
 
   async function salvar(event) {
     event.preventDefault()
+    if (!form.id) return
+
     setMensagem('')
     setErro('')
 
     if (!form.titulo.trim()) {
-      setErro('Informe um título para a cartinha. Ex.: "Cartinha do João, 8 anos".')
-      return
-    }
-
-    if (!form.id && !form.campanhaId) {
-      setErro('Escolha a campanha da cartinha.')
+      setErro('Informe o nome (e idade) de quem escreveu a cartinha. Ex.: "Maria, 8 anos".')
       return
     }
 
@@ -159,13 +148,8 @@ function GerenciarCartinhas({ campanhas }) {
         imagemUrl: imagemUrl || null,
       }
 
-      if (form.id) {
-        await api.put(`/cartinhas/${form.id}`, payload)
-        avisar('Cartinha atualizada!')
-      } else {
-        await api.post(`/cartinhas/campanha/${form.campanhaId}`, payload)
-        avisar('Cartinha cadastrada e já disponível para apadrinhamento!')
-      }
+      await api.put(`/cartinhas/${form.id}`, payload)
+      avisar('Cartinha atualizada!')
 
       fecharForm()
       await carregar()
@@ -242,13 +226,12 @@ function GerenciarCartinhas({ campanhas }) {
     return mapa
   }, [campanhas])
 
-  // ---------- sem campanha de Natal ainda ----------
   if (campanhasNatal.length === 0) {
     return (
       <div className="gc-vazio">
         <h3>Cartinhas de Natal</h3>
         <p>
-          Para cadastrar cartinhas, primeiro crie uma campanha do tipo{' '}
+          Para cadastrar cartinhas, crie uma campanha do tipo{' '}
           <strong>Apadrinhamento de Natal</strong>. As cartinhas ficam dentro
           dela.
         </p>
@@ -265,26 +248,9 @@ function GerenciarCartinhas({ campanhas }) {
         <div>
           <h3>Cartinhas de Natal</h3>
           <p className="gc-dica">
-            Cadastre as cartinhas em imagem. Quem apadrinha precisa estar
-            logado, e você vê o nome e o telefone da pessoa aqui.
+            Acompanhe quem já foi apadrinhado e quem ainda falta apadrinhar.
           </p>
         </div>
-
-        {!formAberto && (
-          <button
-            type="button"
-            className="gc-botao-principal"
-            onClick={abrirNova}
-            disabled={campanhasAtivasNatal.length === 0}
-            title={
-              campanhasAtivasNatal.length === 0
-                ? 'Ative uma campanha de apadrinhamento para cadastrar cartinhas.'
-                : undefined
-            }
-          >
-            + Nova cartinha
-          </button>
-        )}
       </div>
 
       {mensagem && <p className="gc-sucesso">{mensagem}</p>}
@@ -292,33 +258,17 @@ function GerenciarCartinhas({ campanhas }) {
 
       {formAberto && (
         <form className="gc-form" onSubmit={salvar}>
-          <h4>{form.id ? 'Editar cartinha' : 'Nova cartinha'}</h4>
-
-          {!form.id && (
-            <label>
-              Campanha
-              <select
-                name="campanhaId"
-                value={form.campanhaId}
-                onChange={atualizarCampo}
-              >
-                {campanhasAtivasNatal.map((campanha) => (
-                  <option key={campanha.id} value={campanha.id}>
-                    {campanha.titulo}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <h4>Editar cartinha</h4>
 
           <label>
-            Título
+            Nome (e idade) de quem escreveu a cartinha
             <input
               name="titulo"
               value={form.titulo}
               onChange={atualizarCampo}
               maxLength={150}
-              placeholder='Ex.: Cartinha do João, 8 anos'
+              placeholder="Ex.: Maria, 8 anos"
+              required
             />
           </label>
 
@@ -356,13 +306,12 @@ function GerenciarCartinhas({ campanhas }) {
           </label>
 
           <p className="gc-aviso">
-            Por segurança, na imagem use só o primeiro nome e a idade. Não
-            coloque sobrenome, endereço nem foto da criança.
+            Por segurança, na imagem use só o primeiro nome e a idade da pessoa atendida. Não coloque sobrenome, endereço nem foto.
           </p>
 
           <div className="gc-form-acoes">
             <button type="submit" className="gc-botao-principal" disabled={salvando}>
-              {salvando ? 'Salvando...' : form.id ? 'Salvar alterações' : 'Cadastrar cartinha'}
+              {salvando ? 'Salvando...' : 'Salvar alterações'}
             </button>
             <button
               type="button"
@@ -407,17 +356,32 @@ function GerenciarCartinhas({ campanhas }) {
       ) : (
         <ul className="gc-lista">
           {visiveis.map((cartinha) => {
-            const imagem = urlImagem(cartinha.imagemUrl)
+            const imagem = !imagensQuebradas[cartinha.id]
+              ? urlImagem(cartinha.imagemUrl)
+              : ''
+            const dias = diasAguardando(cartinha.dataApadrinhamento)
+            const telefoneFormatado = cartinha.padrinhoTelefone
+              ? formatarTelefone(cartinha.padrinhoTelefone)
+              : ''
             const wa = linkWhatsappTelefone(
               cartinha.padrinhoTelefone,
-              `Olá, ${cartinha.padrinhoNome || ''}! Aqui é da ONG, sobre a cartinha "${cartinha.titulo}".`
+              `Olá, ${cartinha.padrinhoNome || ''}! Aqui é da ONG, sobre a cartinha de "${cartinha.titulo}".`
             )
 
             return (
               <li key={cartinha.id} className="gc-item">
                 <div className="gc-item-imagem">
                   {imagem ? (
-                    <img src={imagem} alt={cartinha.titulo} />
+                    <img
+                      src={imagem}
+                      alt={cartinha.titulo}
+                      onError={() =>
+                        setImagensQuebradas((prev) => ({
+                          ...prev,
+                          [cartinha.id]: true,
+                        }))
+                      }
+                    />
                   ) : (
                     <span>💌</span>
                   )}
@@ -425,7 +389,7 @@ function GerenciarCartinhas({ campanhas }) {
 
                 <div className="gc-item-corpo">
                   <div className="gc-item-cabecalho">
-                    <strong>{cartinha.titulo}</strong>
+                    <strong>Cartinha de {cartinha.titulo}</strong>
                     <span className={`gc-status gc-status-${cartinha.status}`}>
                       {STATUS_CARTINHA[cartinha.status] || cartinha.status}
                     </span>
@@ -435,31 +399,62 @@ function GerenciarCartinhas({ campanhas }) {
                     {titulosCampanhas[cartinha.campanhaId] || cartinha.campanhaTitulo}
                   </p>
 
+                  {cartinha.status === 'DISPONIVEL' && (
+                    <p className="gc-item-detalhe">
+                      Falta apadrinhar · Disponível para reserva
+                    </p>
+                  )}
+
                   {cartinha.sugestaoPresente && (
                     <p className="gc-item-detalhe">🎁 {cartinha.sugestaoPresente}</p>
                   )}
 
                   {cartinha.status !== 'DISPONIVEL' && (
                     <div className="gc-padrinho">
-                      <strong>Padrinho(a):</strong> {cartinha.padrinhoNome}
-                      <br />
-                      <strong>Telefone:</strong>{' '}
-                      {formatarTelefone(cartinha.padrinhoTelefone)}
+                      <div className="gc-padrinho-linha">
+                        <div className="gc-padrinho-dado">
+                          <strong>Padrinho(a):</strong>
+                          <span>{cartinha.padrinhoNome || 'Padrinho(a)'}</span>
+                        </div>
+
+                        {cartinha.status === 'APADRINHADA' && dias !== null && (
+                          <span className="gc-padrinho-espera">
+                            Aguardando há {dias} {dias === 1 ? 'dia' : 'dias'}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="gc-padrinho-dado">
+                        <strong>Telefone:</strong>
+                        <span>{telefoneFormatado || 'Não informado'}</span>
+                      </div>
+
                       {cartinha.dataApadrinhamento && (
-                        <>
-                          <br />
-                          <small>
-                            Apadrinhada em {formatarDataHora(cartinha.dataApadrinhamento)}
-                          </small>
-                        </>
+                        <div className="gc-padrinho-data">
+                          Reservada em {formatarDataHora(cartinha.dataApadrinhamento)}
+                        </div>
                       )}
+
                       {wa && (
-                        <>
-                          <br />
-                          <a href={wa} target="_blank" rel="noreferrer">
-                            Chamar no WhatsApp
+                        <div className="gc-padrinho-whatsapp-wrap">
+                          <a
+                            href={wa}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="gc-padrinho-whatsapp"
+                          >
+                            <svg
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.87 11.87 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43Zm-8.44 18.33h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.23-.37a9.85 9.85 0 0 1-1.51-5.23c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.21 5.1 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+                            </svg>
+                            <span>Chamar no WhatsApp</span>
                           </a>
-                        </>
+                        </div>
                       )}
                     </div>
                   )}
@@ -512,7 +507,7 @@ function GerenciarCartinhas({ campanhas }) {
       <ModalConfirmacao
         aberto={Boolean(paraCancelar)}
         titulo="Cancelar apadrinhamento?"
-        mensagem={`A cartinha "${paraCancelar?.titulo || ''}" deixa de ser de ${paraCancelar?.padrinhoNome || 'quem apadrinhou'} e volta a ficar disponível para a próxima pessoa.`}
+        mensagem={`A cartinha de "${paraCancelar?.titulo || ''}" deixa de ser de ${paraCancelar?.padrinhoNome || 'quem apadrinhou'} e volta a ficar disponível para a próxima pessoa.`}
         textoConfirmar="Sim, cancelar"
         perigo
         carregando={processando}
@@ -523,7 +518,7 @@ function GerenciarCartinhas({ campanhas }) {
       <ModalConfirmacao
         aberto={Boolean(paraEntregar)}
         titulo="Presente entregue?"
-        mensagem={`Confirme que o presente da cartinha "${paraEntregar?.titulo || ''}" já chegou até a ONG.`}
+        mensagem={`Confirme que o presente da cartinha de "${paraEntregar?.titulo || ''}" já chegou até a ONG.`}
         textoConfirmar="Sim, foi entregue"
         carregando={processando}
         onConfirmar={confirmarEntrega}
@@ -533,7 +528,7 @@ function GerenciarCartinhas({ campanhas }) {
       <ModalConfirmacao
         aberto={Boolean(paraExcluir)}
         titulo="Excluir cartinha?"
-        mensagem={`A cartinha "${paraExcluir?.titulo || ''}" deixará de aparecer no site.`}
+        mensagem={`A cartinha de "${paraExcluir?.titulo || ''}" deixará de aparecer no site.`}
         textoConfirmar="Sim, excluir"
         perigo
         carregando={processando}
