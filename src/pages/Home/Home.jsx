@@ -4,6 +4,11 @@ import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import MapaOngs from '../../components/MapaOngs/MapaOngs'
 import api from '../../services/api'
+import {
+  formatarLocal,
+  formatarPeriodo,
+  urlImagem,
+} from '../../utils/campanhasUtils'
 import hero1 from '../../assets/hero1.jpg'
 import hero2 from '../../assets/hero2.jpg'
 import jeitodeajudar1 from '../../assets/jeitodeajudar1.jpeg'
@@ -77,16 +82,6 @@ function formatarParticipacao(tipoParticipacao) {
   )
 }
 
-function formatarDataBr(dataIso) {
-  if (!dataIso) return null
-
-  const [ano, mes, dia] = String(dataIso).split('T')[0].split('-')
-
-  if (!ano || !mes || !dia) return null
-
-  return `${dia}/${mes}/${ano}`
-}
-
 function parseDataReferencia(campanha) {
   const raw = campanha?.dataInicio || campanha?.dataFim
   if (!raw) return null
@@ -135,39 +130,9 @@ function ordenarPorProximidadeData(listaCampanhas) {
   })
 }
 
-function formatarPeriodo(campanha) {
-  const inicio = formatarDataBr(campanha.dataInicio)
-  const fim = formatarDataBr(campanha.dataFim)
-
-  if (campanha.modalidade === 'CONTINUA') {
-    return 'Campanha contínua'
-  }
-
-  if (inicio && fim) {
-    return inicio === fim ? inicio : `${inicio} a ${fim}`
-  }
-
-  if (inicio) return `A partir de ${inicio}`
-  if (fim) return `Até ${fim}`
-
-  return 'Datas não informadas'
-}
-
-function formatarLocal(campanha) {
-  const cidadeEstado = [campanha.cidade, campanha.estado]
-    .filter(Boolean)
-    .join(', ')
-
-  if (campanha.endereco && cidadeEstado) {
-    return `${campanha.endereco} • ${cidadeEstado}`
-  }
-
-  return campanha.endereco || cidadeEstado || 'Local não informado'
-}
-
 function normalizarCampanhaApi(item) {
   const imagemBruta = String(item.imagemUrl || item.imagem || '').trim()
-  const possuiImagem = imagemBruta.length > 0
+  const imagem = imagemBruta ? urlImagem(imagemBruta) : null
 
   return {
     id: String(item.id),
@@ -179,14 +144,10 @@ function normalizarCampanhaApi(item) {
     descricao:
       item.descricao || 'Apoie esta campanha social pelo FazPonte.',
     participacaoLabel: formatarParticipacao(item.tipoParticipacao),
-    cidade: item.cidade || '',
-    endereco: item.endereco || '',
-    estado: item.estado || '',
-    modalidade: item.modalidade || '',
-    dataInicio: item.dataInicio || null,
-    dataFim: item.dataFim || null,
-    imagem: possuiImagem ? imagemBruta : null,
-    imagemPadrao: !possuiImagem,
+    localFormatado: formatarLocal(item),
+    periodoFormatado: formatarPeriodo(item),
+    imagem,
+    imagemPadrao: !imagem,
   }
 }
 
@@ -467,11 +428,11 @@ function Home() {
                     </div>
 
                     <div className="campaign-info-row">
-                      <span>📍 {formatarLocal(campanha)}</span>
+                      <span>📍 {campanha.localFormatado}</span>
                     </div>
 
                     <div className="campaign-footer">
-                      <strong>🗓️ {formatarPeriodo(campanha)}</strong>
+                      <strong>🗓️ {campanha.periodoFormatado}</strong>
 
                       <span className="campaign-cta">
                         Participar →
