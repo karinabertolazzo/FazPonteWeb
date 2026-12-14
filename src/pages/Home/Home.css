@@ -14,6 +14,7 @@
 }
 
 .home-container {
+  color-scheme: light only;
   width: 100%;
   background: #f8f7f3;
   color: #1e1e1e;
@@ -89,6 +90,7 @@
 /* 1. HERO + MOSAICO + TICKER */
 
 .home-hero {
+  color-scheme: light only;
   background: #f8f7f3;
 }
 
@@ -295,6 +297,7 @@
 }
 
 .home-ticker {
+  color-scheme: light only;
   background: #f07832;
   color: #ffffff;
   overflow: hidden;
@@ -337,6 +340,7 @@
 /* 2. CAMPANHAS EM DESTAQUE */
 
 .home-campaigns {
+  color-scheme: light only;
   padding: 68px 7%;
   background: #f8f7f3;
 }
@@ -574,6 +578,7 @@
 /* 3. TRÊS JEITOS DE FAZER PONTE */
 
 .home-ways {
+  color-scheme: light only;
   background: #f07832;
   padding: 64px 7% 72px;
   color: #ffffff;
@@ -687,6 +692,7 @@
 /* 4. PROBLEMÁTICA E SOLUÇÃO */
 
 .home-problem {
+  color-scheme: light only;
   background: #f8f7f3;
   padding: 82px 7% 86px;
   color: #1e1e1e;
@@ -817,6 +823,7 @@
 }
 
 .problem-solution {
+  color-scheme: light only;
   max-width: 1050px;
   margin: 0 auto;
   padding: 38px 42px;
@@ -866,6 +873,7 @@
 /* 5. BANNER DE IMPACTO */
 
 .home-fullbanner {
+  color-scheme: light only;
   position: relative;
   min-height: 490px;
   display: flex;
@@ -963,6 +971,7 @@
 /* 6. BUSCA POR CAUSA + MAPA */
 
 .home-cause-finder {
+  color-scheme: light only;
   background: #f07832;
   padding: 68px 7% 78px;
   color: #ffffff;
@@ -1084,6 +1093,7 @@
 }
 
 .home-map-wrapper {
+  color-scheme: light only;
   margin-top: 56px;
   background: #f8f7f3;
   color: #1e1e1e;
@@ -1247,6 +1257,37 @@
 }
 
 @media (max-width: 600px) {
+  /* Blindagem de cores e legibilidade no celular */
+  .home-container,
+  .home-hero,
+  .home-campaigns,
+  .home-problem,
+  .home-map-wrapper {
+    background-color: #f8f7f3 !important;
+    color: #1e1e1e !important;
+  }
+
+  .home-ticker,
+  .home-ways,
+  .problem-solution,
+  .home-cause-finder,
+  .mosaic-stat-badge {
+    background-color: #f07832 !important;
+    color: #ffffff !important;
+  }
+
+  .home-ways h2 span {
+    color: #ffffff !important;
+    -webkit-text-stroke: 0 !important;
+    opacity: 0.9;
+  }
+
+  .fullbanner-content h2 span {
+    color: #ffffff !important;
+    -webkit-text-stroke: 0 !important;
+    opacity: 0.9;
+  }
+
   .home-hero-grid {
     padding: 36px 5% 42px;
   }
@@ -1317,6 +1358,7 @@
     min-height: 180px;
     padding: 13px 10px;
     border-radius: 12px;
+    background-color: #ffffff !important;
   }
 
   .problem-card-label {
