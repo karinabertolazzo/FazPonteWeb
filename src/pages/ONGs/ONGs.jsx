@@ -18,6 +18,17 @@ const CAUSAS_FILTRO = [
   'Arrecadação de itens de higiene',
 ]
 
+const TERMOS_POR_CAUSA = {
+  'Apadrinhamento de Natal com cartinha': ['natal', 'cartinha', 'apadrinhamento'],
+  'Quentinhas solidárias': ['quentinha', 'quentinhas', 'refeicao', 'refeicoes'],
+  'Arrecadação de roupas': ['roupa', 'roupas', 'vestuario'],
+  'Arrecadação de calçados': ['calcado', 'calcados', 'sapato', 'sapatos', 'tenis'],
+  'Arrecadação de alimentos': ['alimento', 'alimentos'],
+  'Cestas básicas': ['cesta basica', 'cestas basicas', 'cesta'],
+  'Campanha do agasalho': ['agasalho', 'agasalhos', 'frio', 'cobertor', 'cobertores'],
+  'Arrecadação de itens de higiene': ['higiene'],
+}
+
 function normalizarTextoSemAcento(texto) {
   return String(texto || '')
     .toLowerCase()
@@ -96,6 +107,13 @@ function ONGs() {
     }))
   }
 
+  function rolarParaListaOngs() {
+    const alvo = document.getElementById('todas-as-ongs')
+    if (alvo) {
+      alvo.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
   useEffect(() => {
     let ativo = true
 
@@ -150,12 +168,7 @@ function ONGs() {
 
     if (hash === '#todas-as-ongs') {
       const timer = setTimeout(() => {
-        document
-          .getElementById('todas-as-ongs')
-          ?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-          })
+        rolarParaListaOngs()
       }, 100)
 
       return () => clearTimeout(timer)
@@ -184,27 +197,19 @@ function ONGs() {
     const termoNome = normalizarTextoSemAcento(buscaNome)
     const termoCidade = normalizarTextoSemAcento(cidadeFiltro)
     const termoCausa = normalizarTextoSemAcento(causaAtiva)
-
-    const palavrasChaveCausa = termoCausa
-      .split(/\s+/)
-      .filter(
-        (palavra) =>
-          palavra.length > 3 &&
-          !['para', 'com', 'de', 'da', 'do', 'das', 'dos'].includes(palavra)
-      )
+    const termosEspecificos = TERMOS_POR_CAUSA[causaAtiva] || [termoCausa]
 
     const lista = ongs.filter((ong) => {
       if (causaAtiva !== 'Todas') {
         const baseTexto = normalizarTextoSemAcento(
-          `${ong.causa || ''} ${ong.descricao || ''} ${ong.textoCampanhas || ''}`
+          `${ong.causa || ''} ${ong.areaAtuacao || ''} ${ong.descricao || ''} ${ong.textoCampanhas || ''}`
         )
 
-        const bateCausaExata = baseTexto.includes(termoCausa)
-        const batePalavraChave =
-          palavrasChaveCausa.length > 0 &&
-          palavrasChaveCausa.some((palavra) => baseTexto.includes(palavra))
+        const bateCausa =
+          baseTexto.includes(termoCausa) ||
+          termosEspecificos.some((termo) => baseTexto.includes(termo))
 
-        if (!bateCausaExata && !batePalavraChave) {
+        if (!bateCausa) {
           return false
         }
       }
@@ -238,8 +243,7 @@ function ONGs() {
 
   function handleBuscarSubmit(e) {
     e.preventDefault()
-    const alvo = document.getElementById('todas-as-ongs')
-    if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    rolarParaListaOngs()
   }
 
   return (
@@ -313,6 +317,7 @@ function ONGs() {
                   onClick={() => {
                     setCausaAtiva(causa)
                     setLimiteVisivel(6)
+                    rolarParaListaOngs()
                   }}
                 >
                   {causa}
@@ -371,13 +376,21 @@ function ONGs() {
         {/* 3. GRADE TODAS AS ONGS */}
         <section id="todas-as-ongs" className="ongs-list-section">
           <div className="ongs-list-header">
-            <h2
-              className={titulosAlternados.todas ? 'is-toggled' : ''}
-              onMouseEnter={() => alternarTitulo('todas')}
-              style={{ cursor: 'pointer' }}
-            >
-              TODAS AS <span>ONGS</span>
-            </h2>
+            <div>
+              <h2
+                className={titulosAlternados.todas ? 'is-toggled' : ''}
+                onMouseEnter={() => alternarTitulo('todas')}
+                style={{ cursor: 'pointer' }}
+              >
+                TODAS AS <span>ONGS</span>
+              </h2>
+
+              {causaAtiva !== 'Todas' && (
+                <p className="ongs-status-msg">
+                  Causa selecionada: <strong>{causaAtiva}</strong>
+                </p>
+              )}
+            </div>
 
             <div className="ongs-sort-wrap">
               <label htmlFor="ordenar-ongs">Ordenar por:</label>
@@ -400,7 +413,11 @@ function ONGs() {
             </div>
           ) : ongsExibidas.length === 0 ? (
             <div className="ongs-empty-box">
-              <p>Nenhuma ONG encontrada.</p>
+              <p>
+                {causaAtiva !== 'Todas'
+                  ? `Nenhuma ONG encontrada para "${causaAtiva}".`
+                  : 'Nenhuma ONG encontrada.'}
+              </p>
               {(buscaNome || cidadeFiltro || causaAtiva !== 'Todas') && (
                 <button
                   type="button"
