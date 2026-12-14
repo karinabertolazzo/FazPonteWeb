@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../../services/api'
 import ModalConfirmacao from '../../components/ModalConfirmacao/ModalConfirmacao'
@@ -42,6 +42,52 @@ function extrairCampanhaAtualizada(respostaData, campanhaAnterior, proximoStatus
     id: payload.id ?? campanhaAnterior.id,
     status: payload.status ?? proximoStatus,
   }
+}
+
+function DescricaoCampanha({ id, texto, expandida, onToggle }) {
+  const pRef = useRef(null)
+  const [precisaBotao, setPrecisaBotao] = useState(false)
+
+  useLayoutEffect(() => {
+    function verificarCorte() {
+      const el = pRef.current
+      if (!el) return
+
+      if (expandida) {
+        setPrecisaBotao(true)
+        return
+      }
+
+      setPrecisaBotao(el.scrollHeight > el.clientHeight + 1)
+    }
+
+    verificarCorte()
+    window.addEventListener('resize', verificarCorte)
+    return () => window.removeEventListener('resize', verificarCorte)
+  }, [texto, expandida])
+
+  if (!texto) return null
+
+  return (
+    <div className="fp-campanha-descricao-wrap">
+      <p
+        ref={pRef}
+        className={`fp-campanha-descricao ${expandida ? 'is-expandida' : ''}`}
+      >
+        {texto}
+      </p>
+
+      {precisaBotao && (
+        <button
+          type="button"
+          className="fp-ver-mais-btn"
+          onClick={() => onToggle(id)}
+        >
+          {expandida ? 'Ver menos' : 'Ver mais'}
+        </button>
+      )}
+    </div>
+  )
 }
 
 function PainelOng() {
@@ -614,27 +660,12 @@ function PainelOng() {
 
                           <h3 className="fp-campanha-titulo">{campanha.titulo}</h3>
 
-                          {campanha.descricao && (
-                            <div className="fp-campanha-descricao-wrap">
-                              <p
-                                className={`fp-campanha-descricao ${
-                                  expandida ? 'is-expandida' : ''
-                                }`}
-                              >
-                                {campanha.descricao}
-                              </p>
-
-                              {campanha.descricao.length > 130 && (
-                                <button
-                                  type="button"
-                                  className="fp-ver-mais-btn"
-                                  onClick={() => toggleDescricao(campanha.id)}
-                                >
-                                  {expandida ? 'Ver menos' : 'Ver mais'}
-                                </button>
-                              )}
-                            </div>
-                          )}
+                          <DescricaoCampanha
+                            id={campanha.id}
+                            texto={campanha.descricao}
+                            expandida={expandida}
+                            onToggle={toggleDescricao}
+                          />
 
                           <div className="fp-campanha-meta">
                             <span>

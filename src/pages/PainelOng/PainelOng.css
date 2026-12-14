@@ -536,6 +536,7 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: 15% center;
+  flex: none;
 }
 
 .fp-campanha-corpo {
@@ -818,13 +819,16 @@ textarea.fp-input {
 
   .fp-campanha {
     flex-direction: row;
+    align-items: flex-start;
   }
 
   .fp-campanha-foto {
     width: 230px;
     height: auto;
+    max-height: 195px;
     aspect-ratio: 4 / 3;
     flex: none;
+    align-self: flex-start;
     object-fit: cover;
     object-position: 15% center;
   }
@@ -883,8 +887,10 @@ textarea.fp-input {
   .fp-campanha-foto {
     width: 270px;
     height: auto;
+    max-height: 220px;
     aspect-ratio: 4 / 3;
     flex: none;
+    align-self: flex-start;
     object-fit: cover;
     object-position: 15% center;
   }
