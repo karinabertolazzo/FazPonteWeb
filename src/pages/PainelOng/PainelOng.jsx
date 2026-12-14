@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../../services/api'
 import ModalConfirmacao from '../../components/ModalConfirmacao/ModalConfirmacao'
@@ -44,52 +44,6 @@ function extrairCampanhaAtualizada(respostaData, campanhaAnterior, proximoStatus
   }
 }
 
-function DescricaoCampanha({ id, texto, expandida, onToggle }) {
-  const pRef = useRef(null)
-  const [precisaBotao, setPrecisaBotao] = useState(false)
-
-  useLayoutEffect(() => {
-    function verificarCorte() {
-      const el = pRef.current
-      if (!el) return
-
-      if (expandida) {
-        setPrecisaBotao(true)
-        return
-      }
-
-      setPrecisaBotao(el.scrollHeight > el.clientHeight + 1)
-    }
-
-    verificarCorte()
-    window.addEventListener('resize', verificarCorte)
-    return () => window.removeEventListener('resize', verificarCorte)
-  }, [texto, expandida])
-
-  if (!texto) return null
-
-  return (
-    <div className="fp-campanha-descricao-wrap">
-      <p
-        ref={pRef}
-        className={`fp-campanha-descricao ${expandida ? 'is-expandida' : ''}`}
-      >
-        {texto}
-      </p>
-
-      {precisaBotao && (
-        <button
-          type="button"
-          className="fp-ver-mais-btn"
-          onClick={() => onToggle(id)}
-        >
-          {expandida ? 'Ver menos' : 'Ver mais'}
-        </button>
-      )}
-    </div>
-  )
-}
-
 function PainelOng() {
   const navigate = useNavigate()
   // A aba fica na URL (?aba=cartinhas), para o menu do cabeçalho abrir a certa.
@@ -114,14 +68,6 @@ function PainelOng() {
   const [acaoEmAndamento, setAcaoEmAndamento] = useState(null)
   const [logoArquivo, setLogoArquivo] = useState(null)
   const [erroLogo, setErroLogo] = useState('')
-  const [descricoesExpandidas, setDescricoesExpandidas] = useState({})
-
-  function toggleDescricao(id) {
-    setDescricoesExpandidas((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }))
-  }
 
   useEffect(() => {
     carregarDados()
@@ -628,7 +574,6 @@ function PainelOng() {
                     const horario = formatarHorario(campanha)
                     const prazo = formatarPrazoParticipacao(campanha)
                     const ocupada = acaoEmAndamento === campanha.id
-                    const expandida = Boolean(descricoesExpandidas[campanha.id])
 
                     let rotuloStatus = 'Ativa'
                     if (campanha.status !== 'ATIVA') rotuloStatus = 'Desativada'
@@ -660,12 +605,9 @@ function PainelOng() {
 
                           <h3 className="fp-campanha-titulo">{campanha.titulo}</h3>
 
-                          <DescricaoCampanha
-                            id={campanha.id}
-                            texto={campanha.descricao}
-                            expandida={expandida}
-                            onToggle={toggleDescricao}
-                          />
+                          {campanha.descricao && (
+                            <p className="fp-campanha-descricao">{campanha.descricao}</p>
+                          )}
 
                           <div className="fp-campanha-meta">
                             <span>

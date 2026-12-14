@@ -535,8 +535,7 @@
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  object-position: center;
-  flex: none;
+  object-position: 15% center;
 }
 
 .fp-campanha-corpo {
@@ -585,45 +584,16 @@
   line-height: 1.1;
 }
 
-.fp-campanha-descricao-wrap {
-  margin-top: 6px;
-  position: relative;
-}
-
 .fp-campanha-descricao {
-  margin: 0;
+  margin: 6px 0 0;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--fp-muted-fg);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.fp-campanha-descricao.is-expandida {
-  display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: unset;
-  overflow: visible;
-}
-
-.fp-ver-mais-btn {
-  margin-top: 4px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--fp-primary-dark);
-  font-family: var(--fp-sans);
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.fp-ver-mais-btn:hover {
-  color: var(--fp-primary);
 }
 
 .fp-campanha-meta {
@@ -820,38 +790,15 @@ textarea.fp-input {
 
   .fp-campanha {
     flex-direction: row;
-    align-items: stretch;
-    overflow: visible;
   }
 
   .fp-campanha-foto {
-    width: 240px;
+    width: 230px;
     height: auto;
-    aspect-ratio: unset;
+    aspect-ratio: 4 / 3;
     flex: none;
-    align-self: stretch;
     object-fit: cover;
-    object-position: center;
-    border-radius: var(--fp-radius) 0 0 var(--fp-radius);
-  }
-
-  .fp-campanha-descricao.is-expandida {
-    position: absolute;
-    top: -6px;
-    left: -10px;
-    right: -10px;
-    z-index: 15;
-    padding: 10px 12px 28px;
-    background: var(--fp-card);
-    border: 1px solid var(--fp-border);
-    border-radius: var(--fp-radius);
-    box-shadow: 0 12px 28px -8px rgba(21, 17, 13, 0.25);
-  }
-
-  .fp-campanha-descricao.is-expandida + .fp-ver-mais-btn {
-    position: relative;
-    z-index: 16;
-    margin-left: 2px;
+    object-position: 15% center;
   }
 }
 
@@ -906,13 +853,11 @@ textarea.fp-input {
   }
 
   .fp-campanha-foto {
-    width: 280px;
+    width: 270px;
     height: auto;
-    aspect-ratio: unset;
+    aspect-ratio: 4 / 3;
     flex: none;
-    align-self: stretch;
     object-fit: cover;
-    object-position: center;
-    border-radius: var(--fp-radius) 0 0 var(--fp-radius);
+    object-position: 15% center;
   }
 }
