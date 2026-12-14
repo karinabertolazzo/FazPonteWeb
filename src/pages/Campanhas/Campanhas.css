@@ -598,4 +598,18 @@
     flex-direction: column;
     align-items: flex-start;
   }
+
+  /* CELULAR: palavras só de contorno ficam com preenchimento sólido,
+   para continuarem legíveis mesmo com o modo escuro do navegador */
+@media (max-width: 650px) {
+  .campanhas-hero-copy h1 .campanhas-outline-word {
+    color: #f07832;
+    -webkit-text-stroke: 0;
+  }
+
+  .campanhas-causes-inner h2 span {
+    color: #ffffff;
+    -webkit-text-stroke: 0;
+  }
+}
 }
