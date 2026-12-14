@@ -300,7 +300,7 @@ function Home() {
                   VER CAMPANHAS <span>↗</span>
                 </Link>
 
-                <Link to="/ongs" className="home-btn home-btn-outline">
+                <Link to="/cadastro-ong" className="home-btn home-btn-outline">
                   SOU UMA ONG
                 </Link>
               </div>
@@ -603,7 +603,7 @@ function Home() {
             </p>
 
             <div className="problem-actions">
-              <Link to="/campanhas" className="home-btn home-btn-dark">
+              <Link to="/campanhas#todas-as-campanhas"className="home-btn home-btn-dark">
                 ENCONTRAR CAMPANHAS <span>↗</span>
               </Link>
 
@@ -645,7 +645,7 @@ function Home() {
                 QUERO PARTICIPAR <span>↗</span>
               </Link>
 
-              <Link to="/ongs" className="home-btn home-btn-light">
+              <Link to="/cadastro-ong" className="home-btn home-btn-light">
                 CADASTRAR ONG
               </Link>
             </div>

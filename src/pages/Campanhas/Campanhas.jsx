@@ -1,6 +1,5 @@
-
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import api from '../../services/api'
@@ -66,6 +65,7 @@ function textoPrazo(dias) {
 
 function Campanhas() {
   const [searchParams] = useSearchParams()
+  const { hash } = useLocation()
 
   const [campanhas, setCampanhas] = useState([])
   const [carregando, setCarregando] = useState(true)
@@ -168,25 +168,29 @@ function Campanhas() {
   }, [])
 
   useEffect(() => {
+    if (carregando) return
+
     const temFiltroNaUrl =
       searchParams.has('busca') ||
       searchParams.has('cidade') ||
       searchParams.has('tipo') ||
       searchParams.has('categoria')
 
-    if (!temFiltroNaUrl || carregando) return
+    if (hash === '#todas-as-campanhas' || temFiltroNaUrl) {
+      const timer = setTimeout(() => {
+        document
+          .getElementById('todas-as-campanhas')
+          ?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          })
+      }, 100)
 
-    const timer = setTimeout(() => {
-      document
-        .getElementById('todas-as-campanhas')
-        ?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        })
-    }, 200)
+      return () => clearTimeout(timer)
+    }
 
-    return () => clearTimeout(timer)
-  }, [searchParams, carregando])
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [hash, searchParams, carregando])
 
   const totalAbertas = campanhas.length
 
