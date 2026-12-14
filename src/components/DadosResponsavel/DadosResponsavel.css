@@ -1,0 +1,31 @@
+.dr-senha-pilha {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  width: 100%;
+}
+
+.dr-senha-caixa {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dr-senha-caixa .fp-input {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.dr-senha-olho {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}

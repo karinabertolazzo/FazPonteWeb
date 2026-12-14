@@ -4,6 +4,7 @@ import api from '../../services/api'
 import ModalConfirmacao from '../../components/ModalConfirmacao/ModalConfirmacao'
 import GerenciarCartinhas from '../../components/Cartinhas/GerenciarCartinhas'
 import SeletorImagem from '../../components/SeletorImagem/SeletorImagem'
+import DadosResponsavel from '../../components/DadosResponsavel/DadosResponsavel'
 import { enviarImagem } from '../../utils/cartinhasUtils'
 import {
   diasRestantes,
@@ -773,7 +774,7 @@ function PainelOng() {
                   <span className="fp-secao-icone" aria-hidden="true">■</span>
                   <div>
                     <h2 className="fp-titulo">
-                      Endereço e <span className="fp-destaque">identidade</span>
+                      Endereço <span className="fp-destaque"></span>
                     </h2>
                   </div>
                 </div>
@@ -884,6 +885,7 @@ function PainelOng() {
                   </button>
                 </div>
               </form>
+              <DadosResponsavel />
             </section>
           )}
 
