@@ -993,28 +993,33 @@ function CadastroCampanha() {
                       )}
 
                       <input
-                        className="cc-input"
                         id="imagensCartinhas"
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         multiple
+                        hidden
                         ref={inputCartinhas}
                         onChange={escolherCartinhas}
                       />
+                      <div className="cc-arquivo">
+                        <button
+                          type="button"
+                          className="cc-arquivo-btn"
+                          onClick={() => inputCartinhas.current?.click()}
+                        >
+                          Escolher arquivos
+                        </button>
+                        <span className="cc-arquivo-nome">
+                          {cartinhasRascunho.length === 0
+                            ? 'Nenhum arquivo escolhido'
+                            : cartinhasRascunho.length === 1
+                              ? cartinhasRascunho[0].arquivo.name
+                              : `${cartinhasRascunho.length} arquivos selecionados`}
+                        </span>
+                      </div>
                       <p className="cc-hint">
                         Selecione uma ou mais imagens (JPG, PNG ou WebP, até 5 MB cada). Na imagem, use só o primeiro nome e a idade da pessoa atendida — sem sobrenome, endereço ou foto.
                       </p>
-
-                      {cartinhasRascunho.length > 0 && (
-                        <p className="cc-hint cc-hint--ok">
-                          {cartinhasRascunho.length}{' '}
-                          {cartinhasRascunho.length === 1
-                            ? 'imagem adicionada'
-                            : 'imagens adicionadas'}{' '}
-                          (veja abaixo). Você pode escolher mais imagens se
-                          quiser.
-                        </p>
-                      )}
 
                       {cartinhasRascunho.length > 0 && (
                         <div className="cc-cartinhas-lista">

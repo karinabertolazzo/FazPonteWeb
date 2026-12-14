@@ -803,3 +803,37 @@
   color: var(--cc-success);
   font-weight: 700;
 }
+
+/* ---------- Seletor de cartinhas (mostra quantos arquivos) ---------- */
+
+.cc-arquivo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--cc-line);
+  border-radius: 10px;
+  background-color: var(--cc-field);
+  color: var(--cc-ink);
+  font-size: 15px;
+}
+
+.cc-arquivo-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #dcd6cb;
+  color: var(--cc-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cc-arquivo-nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
