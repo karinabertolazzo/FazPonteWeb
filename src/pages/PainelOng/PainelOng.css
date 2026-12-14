@@ -533,8 +533,9 @@
 .fp-campanha-foto {
   width: 100%;
   height: 180px;
-  object-fit: cover;
-  object-position: left center;
+  object-fit: contain;
+  object-position: center;
+  background-color: #f4efe8;
 }
 
 .fp-campanha-corpo {
@@ -792,10 +793,12 @@ textarea.fp-input {
   }
 
   .fp-campanha-foto {
-    width: 220px;
+    width: 230px;
     height: auto;
     flex: none;
-    object-position: left center;
+    object-fit: contain;
+    object-position: center;
+    background-color: #f4efe8;
   }
 }
 
@@ -850,7 +853,9 @@ textarea.fp-input {
   }
 
   .fp-campanha-foto {
-    width: 240px;
-    object-position: left center;
+    width: 260px;
+    object-fit: contain;
+    object-position: center;
+    background-color: #f4efe8;
   }
 }
