@@ -203,6 +203,13 @@
   color: var(--fp-primary-fg);
   font-family: var(--fp-display);
   font-size: 18px;
+  overflow: hidden;
+}
+
+.fp-org-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .fp-org-nome {
@@ -536,6 +543,7 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: 15% center;
+  flex: none;
 }
 
 .fp-campanha-corpo {
@@ -790,13 +798,16 @@ textarea.fp-input {
 
   .fp-campanha {
     flex-direction: row;
+    align-items: stretch;
   }
 
   .fp-campanha-foto {
-    width: 230px;
-    height: auto;
-    aspect-ratio: 4 / 3;
+    width: 240px;
+    height: 100%;
+    min-height: 100%;
+    aspect-ratio: unset;
     flex: none;
+    align-self: stretch;
     object-fit: cover;
     object-position: 15% center;
   }
@@ -853,10 +864,12 @@ textarea.fp-input {
   }
 
   .fp-campanha-foto {
-    width: 270px;
-    height: auto;
-    aspect-ratio: 4 / 3;
+    width: 280px;
+    height: 100%;
+    min-height: 100%;
+    aspect-ratio: unset;
     flex: none;
+    align-self: stretch;
     object-fit: cover;
     object-position: 15% center;
   }

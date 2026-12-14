@@ -68,10 +68,15 @@ function PainelOng() {
   const [acaoEmAndamento, setAcaoEmAndamento] = useState(null)
   const [logoArquivo, setLogoArquivo] = useState(null)
   const [erroLogo, setErroLogo] = useState('')
+  const [erroLogoBadge, setErroLogoBadge] = useState(false)
 
   useEffect(() => {
     carregarDados()
   }, [])
+
+  useEffect(() => {
+    setErroLogoBadge(false)
+  }, [ong?.logoUrl])
 
   function sairDaConta() {
     const chaves = [
@@ -281,6 +286,7 @@ function PainelOng() {
   }, [campanhas, busca, filtroStatus])
 
   const localizacaoOng = [ong?.bairro, ong?.cidade, ong?.estado].filter(Boolean).join(' • ')
+  const logoOngUrl = ong?.logoUrl ? urlImagem(ong.logoUrl) : ''
 
   if (carregando) {
     return (
@@ -328,7 +334,16 @@ function PainelOng() {
         <div className="fp-sidebar-corpo">
           <div className="fp-sidebar-org">
             <div className="fp-org-badge" aria-hidden="true">
-              {iniciaisDaOng(ong?.nome)}
+              {logoOngUrl && !erroLogoBadge ? (
+                <img
+                  src={logoOngUrl}
+                  alt={ong?.nome || 'Logo da ONG'}
+                  className="fp-org-badge-img"
+                  onError={() => setErroLogoBadge(true)}
+                />
+              ) : (
+                iniciaisDaOng(ong?.nome)
+              )}
             </div>
             <p className="fp-org-nome">{ong?.nome || 'Organização'}</p>
             {localizacaoOng && <p className="fp-org-cidade">{localizacaoOng}</p>}

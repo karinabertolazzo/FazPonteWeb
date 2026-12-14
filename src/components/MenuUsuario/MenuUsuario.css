@@ -28,6 +28,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -35,6 +36,15 @@
   color: #fff;
   font-size: 14px;
   font-weight: 800;
+  overflow: hidden;
+}
+
+.menu-usuario-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .menu-usuario-nome {

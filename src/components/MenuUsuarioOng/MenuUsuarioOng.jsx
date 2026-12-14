@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
+import { urlImagem } from '../../utils/campanhasUtils'
 import './MenuUsuarioOng.css'
 
 function obterIniciais(nome) {
@@ -38,13 +39,39 @@ function extrairNomeOng(obj) {
   return ''
 }
 
+function extrairLogoOng(obj) {
+  if (!obj) return ''
+  if (typeof obj === 'string') {
+    try {
+      return extrairLogoOng(JSON.parse(obj))
+    } catch {
+      return ''
+    }
+  }
+  if (typeof obj === 'object') {
+    return (
+      obj.logoUrl ||
+      obj.logo_url ||
+      obj.ong?.logoUrl ||
+      obj.ong?.logo_url ||
+      obj.usuario?.logoUrl ||
+      obj.user?.logoUrl ||
+      obj.data?.logoUrl ||
+      obj.data?.ong?.logoUrl ||
+      ''
+    )
+  }
+  return ''
+}
+
 function lerOngSalva() {
   const chaves = ['ong', 'usuario', 'user', 'nomeOng', 'ongNome']
   for (const chave of chaves) {
     const bruto = localStorage.getItem(chave) || sessionStorage.getItem(chave)
     if (!bruto) continue
     const nome = extrairNomeOng(bruto)
-    if (nome) return { nome }
+    const logoUrl = extrairLogoOng(bruto)
+    if (nome || logoUrl) return { nome, logoUrl }
   }
   return null
 }
@@ -61,6 +88,7 @@ function MenuUsuarioOng({ ong: ongProp }) {
   const [aberto, setAberto] = useState(false)
   const [ongLocal, setOngLocal] = useState(() => ongProp || lerOngSalva())
   const [logado, setLogado] = useState(() => Boolean(ongProp) || possuiSessaoAtiva())
+  const [erroLogo, setErroLogo] = useState(false)
   const containerRef = useRef(null)
   const navigate = useNavigate()
 
@@ -112,6 +140,15 @@ function MenuUsuarioOng({ ong: ongProp }) {
     return () => document.removeEventListener('mousedown', aoClicarFora)
   }, [])
 
+  const dadosOng = ongProp || ongLocal
+  const nomeExibicao = extrairNomeOng(dadosOng) || 'ONG'
+  const logoBruta = extrairLogoOng(dadosOng)
+  const logoUrl = logoBruta ? urlImagem(logoBruta) : ''
+
+  useEffect(() => {
+    setErroLogo(false)
+  }, [logoUrl])
+
   function sair() {
     const chaves = [
       'token',
@@ -139,9 +176,6 @@ function MenuUsuarioOng({ ong: ongProp }) {
 
   if (!logado) return null
 
-  const dadosOng = ongProp || ongLocal
-  const nomeExibicao = extrairNomeOng(dadosOng) || 'ONG'
-
   return (
     <div className="fp-user-menu" ref={containerRef}>
       <button
@@ -152,7 +186,22 @@ function MenuUsuarioOng({ ong: ongProp }) {
         aria-haspopup="menu"
       >
         <span className="fp-user-avatar" aria-hidden="true">
-          {obterIniciais(nomeExibicao)}
+          {logoUrl && !erroLogo ? (
+            <img
+              src={logoUrl}
+              alt={nomeExibicao}
+              onError={() => setErroLogo(true)}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                borderRadius: 'inherit',
+                display: 'block',
+              }}
+            />
+          ) : (
+            obterIniciais(nomeExibicao)
+          )}
         </span>
         <span className="fp-user-nome">{nomeExibicao}</span>
         <span className="fp-user-seta" aria-hidden="true">
