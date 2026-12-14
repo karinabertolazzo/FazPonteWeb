@@ -1,13 +1,27 @@
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   width: 100%;
-  min-height: 82px;
-  padding: 0 7%;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #eeeaf3;
+  box-sizing: border-box;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.header.is-rolou {
+  border-bottom-color: transparent;
+  box-shadow: 0 10px 30px -18px rgba(48, 35, 77, 0.35);
+}
+
+.header-inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 30px;
-  background: #ffffff;
-  border-bottom: 1px solid #eeeaf3;
+  gap: 24px;
+  min-height: 78px;
+  padding: 0 7%;
   box-sizing: border-box;
 }
 
@@ -33,23 +47,46 @@
   line-height: 1;
 }
 
+/* ---------- Navegação ---------- */
+
 .navigation {
   display: flex;
   align-items: center;
-  gap: 27px;
+  gap: 6px;
 }
 
-.navigation a {
+.navigation > a {
+  position: relative;
+  padding: 9px 15px;
+  border-radius: 999px;
   color: #514b60;
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.navigation a:hover {
+.navigation > a:hover {
+  background: #fff3ea;
   color: #f07832;
 }
+
+.navigation > a.is-active {
+  background: #fff0e5;
+  color: #d85d1a;
+}
+
+.navigation > a:focus-visible,
+.header-toggle:focus-visible {
+  outline: 3px solid #f07832;
+  outline-offset: 2px;
+}
+
+.navigation-auth {
+  display: none;
+}
+
+/* ---------- Ações ---------- */
 
 .header-actions {
   display: flex;
@@ -58,13 +95,19 @@
   white-space: nowrap;
 }
 
+.header-visitante {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .login-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 9px 16px;
   border: 1px solid #e6e1d8;
-  border-radius: 9px;
+  border-radius: 999px;
   background: #ffffff;
   color: #191919;
   font-family: inherit;
@@ -90,13 +133,14 @@ button.login-link {
   justify-content: center;
   padding: 10px 20px;
   border: 1px solid #f07832;
-  border-radius: 9px;
+  border-radius: 999px;
   background: #f07832;
   color: #ffffff;
   font-family: inherit;
   font-size: 14px;
   font-weight: 800;
   text-decoration: none;
+  box-shadow: 0 10px 20px -12px rgba(240, 120, 50, 0.9);
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -106,17 +150,142 @@ button.login-link {
   transform: translateY(-1px);
 }
 
+/* ---------- Botão do menu (celular) ---------- */
+
+.header-toggle {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #e6e1d8;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.header-toggle:hover {
+  border-color: #f07832;
+  background: #fff8f3;
+}
+
+.header-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: #191919;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.header-toggle.is-aberto span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.header-toggle.is-aberto span:nth-child(2) {
+  opacity: 0;
+}
+
+.header-toggle.is-aberto span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* ---------- Tablet e celular ---------- */
+
+@keyframes header-menu-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 900px) {
-  .header {
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 18px 5%;
-    gap: 16px;
+  .header-inner {
+    min-height: 68px;
+    padding: 0 5%;
+    gap: 12px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  .logo-icon {
+    font-size: 30px;
+  }
+
+  .header-toggle {
+    display: inline-flex;
+  }
+
+  .header-visitante {
+    display: none;
   }
 
   .navigation {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px 5% 22px;
+    border-bottom: 1px solid #eeeaf3;
+    background: #ffffff;
+    box-shadow: 0 24px 40px -24px rgba(48, 35, 77, 0.35);
+  }
+
+  .navigation.is-aberto {
+    display: flex;
+    animation: header-menu-entrada 0.2s ease;
+  }
+
+  .navigation > a {
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+
+  .navigation-auth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 16px;
+    border-top: 1px solid #eeeaf3;
+  }
+
+  .navigation-auth .login-link,
+  .navigation-auth .register-button {
+    min-height: 48px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Cabe melhor: só a logo/inicial no avatar, sem o nome da ONG. */
+  .header-actions .menu-usuario-nome {
+    display: none;
+  }
+
+  .header-actions .menu-usuario-botao {
+    padding-right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation.is-aberto {
+    animation: none;
   }
 }

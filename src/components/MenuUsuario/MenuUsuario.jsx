@@ -106,7 +106,7 @@ function MenuUsuario({ nome, temOng, logoUrl, onSair }) {
           )}
 
           <Link to="/minhas-cartinhas" role="menuitem">
-            Minhas cartinhas
+            Minhas cartinhas Apadrinhadas
           </Link>
 
           <hr />
