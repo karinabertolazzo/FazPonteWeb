@@ -86,6 +86,54 @@ function formatarDataBr(dataIso) {
   return `${dia}/${mes}/${ano}`
 }
 
+function parseDataReferencia(campanha) {
+  const raw = campanha?.dataInicio || campanha?.dataFim
+  if (!raw) return null
+
+  const parteData = String(raw).split('T')[0]
+  const [ano, mes, dia] = parteData.split('-').map(Number)
+
+  if (!ano || !mes || !dia) return null
+
+  return new Date(ano, mes - 1, dia).getTime()
+}
+
+function ordenarPorProximidadeData(listaCampanhas) {
+  const hoje = new Date()
+  const inicioHoje = new Date(
+    hoje.getFullYear(),
+    hoje.getMonth(),
+    hoje.getDate()
+  ).getTime()
+
+  return [...listaCampanhas].sort((a, b) => {
+    const aContinua = a?.modalidade === 'CONTINUA'
+    const bContinua = b?.modalidade === 'CONTINUA'
+
+    if (aContinua && !bContinua) return 1
+    if (!aContinua && bContinua) return -1
+
+    const timeA = parseDataReferencia(a)
+    const timeB = parseDataReferencia(b)
+
+    if (timeA === null && timeB === null) return 0
+    if (timeA === null) return 1
+    if (timeB === null) return -1
+
+    const aFuturaOuHoje = timeA >= inicioHoje
+    const bFuturaOuHoje = timeB >= inicioHoje
+
+    if (aFuturaOuHoje && !bFuturaOuHoje) return -1
+    if (!aFuturaOuHoje && bFuturaOuHoje) return 1
+
+    if (aFuturaOuHoje && bFuturaOuHoje) {
+      return timeA - timeB
+    }
+
+    return timeB - timeA
+  })
+}
+
 function formatarPeriodo(campanha) {
   const inicio = formatarDataBr(campanha.dataInicio)
   const fim = formatarDataBr(campanha.dataFim)
@@ -206,7 +254,8 @@ function Home() {
             item?.status !== 'ENCERRADA'
         )
 
-        const normalizadasApi = ativasApi.map(normalizarCampanhaApi)
+        const ordenadasApi = ordenarPorProximidadeData(ativasApi)
+        const normalizadasApi = ordenadasApi.map(normalizarCampanhaApi)
 
         setCampanhas(normalizadasApi.slice(0, 4))
         setTotalCampanhas(ativasApi.length)
@@ -351,7 +400,7 @@ function Home() {
           </div>
         </section>
 
-        {/* 2. CAMPANHAS EM DESTAQUE */}
+        {/* 2. PRÓXIMAS CAMPANHAS */}
         <section className="home-campaigns">
           <div className="campaigns-header">
             <div>
@@ -362,7 +411,7 @@ function Home() {
                 onMouseEnter={() => alternarTitulo('campanhas')}
                 style={{ cursor: 'pointer' }}
               >
-                CAMPANHAS <span>EM DESTAQUE</span>
+                PRÓXIMAS <span>CAMPANHAS</span>
               </h2>
             </div>
 
