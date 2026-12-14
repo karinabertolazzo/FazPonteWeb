@@ -23,6 +23,7 @@ function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/cadastro" element={<Cadastro />} />
+        <Route path="/cadastro-ong" element={<Cadastro />} />
         <Route path="/campanhas" element={<Campanhas />} />
         <Route path="/ongs" element={<ONGs />} />
         <Route path="/ongs/:id" element={<OngDetalhes />} />
