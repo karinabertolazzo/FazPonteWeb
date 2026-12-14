@@ -1645,17 +1645,19 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
 
-  /* CELULAR: "MAIS AMOR" laranja e "MENOS DESIGUALDADE" branca sólida,
+/* CELULAR: "MAIS AMOR" laranja e "MENOS DESIGUALDADE" branca sólida,
    legíveis mesmo com o modo escuro do navegador */
 @media (max-width: 650px) {
-  .causes-overlay h2 {
-    color: #f07832;
+  .sobre-container .causes-overlay h2,
+  .sobre-container .causes-overlay h2.is-toggled {
+    color: #f07832 !important;
   }
 
-  .causes-overlay h2 span {
-    color: #ffffff;
-    -webkit-text-stroke: 0;
+  .sobre-container .causes-overlay h2 span,
+  .sobre-container .causes-overlay h2.is-toggled span {
+    color: #ffffff !important;
+    -webkit-text-stroke: 0 !important;
   }
-}
 }
