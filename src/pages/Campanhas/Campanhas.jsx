@@ -21,6 +21,14 @@ const CAUSAS_EXPLORAR = Object.entries(CATEGORIAS).map(
   ([valor, label]) => ({ valor, label })
 )
 
+function normalizarTexto(texto) {
+  return String(texto || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+}
+
 function normalizarCampanhaApi(item, index) {
   const participacao = normalizarTipoParticipacao(item.tipoParticipacao)
 
@@ -204,31 +212,44 @@ function Campanhas() {
   }, [campanhas])
 
   const campanhasFiltradas = useMemo(() => {
-    const termo = busca.trim().toLowerCase()
-    const cidadeTermo = cidadeFiltro.trim().toLowerCase()
+    const termo = normalizarTexto(busca)
+    const cidadeTermo = normalizarTexto(cidadeFiltro)
+    const causaTermo = normalizarTexto(causaFiltro)
+    const rotuloCausaEsperado = normalizarTexto(CATEGORIAS[causaFiltro] || '')
 
     return campanhas.filter((c) => {
       if (tipoFiltro !== 'TODAS' && c.tipo !== tipoFiltro) {
         return false
       }
 
-      if (causaFiltro && c.categoriaChave !== causaFiltro) {
-        return false
+      if (causaTermo) {
+        const chaveCampanha = normalizarTexto(c.categoriaChave)
+        const rotuloCampanha = normalizarTexto(c.categoria)
+
+        const bateCausa =
+          chaveCampanha === causaTermo ||
+          rotuloCampanha === causaTermo ||
+          (rotuloCausaEsperado && rotuloCampanha === rotuloCausaEsperado) ||
+          rotuloCampanha.includes(causaTermo)
+
+        if (!bateCausa) {
+          return false
+        }
       }
 
       if (
         cidadeTermo &&
-        !c.cidade.toLowerCase().includes(cidadeTermo)
+        !normalizarTexto(c.cidade).includes(cidadeTermo)
       ) {
         return false
       }
 
       if (termo) {
         const encontrou =
-          c.titulo.toLowerCase().includes(termo) ||
-          c.descricao.toLowerCase().includes(termo) ||
-          c.ong.toLowerCase().includes(termo) ||
-          c.categoria.toLowerCase().includes(termo)
+          normalizarTexto(c.titulo).includes(termo) ||
+          normalizarTexto(c.descricao).includes(termo) ||
+          normalizarTexto(c.ong).includes(termo) ||
+          normalizarTexto(c.categoria).includes(termo)
 
         if (!encontrou) return false
       }
@@ -252,7 +273,7 @@ function Campanhas() {
     setCausaFiltro((prev) =>
       prev === causa ? '' : causa
     )
-
+    setBusca('')
     setLimiteVisivel(12)
 
     const alvo = document.getElementById(
