@@ -25,12 +25,53 @@ const camposONG = {
   confirmarSenha: '',
 }
 
+function IconeOlho({ aberto }) {
+  if (aberto) {
+    return (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19" />
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+      <line x1="1" y1="1" x2="23" y2="23" />
+    </svg>
+  )
+}
+
 function Cadastro() {
   const [tipoCadastro, setTipoCadastro] = useState('AJUDANTE')
   const [nomeCompleto, setNomeCompleto] = useState('')
   const [emailAcesso, setEmailAcesso] = useState('')
   const [senha, setSenha] = useState('')
   const [confirmarSenha, setConfirmarSenha] = useState('')
+  const [senhasVisiveis, setSenhasVisiveis] = useState({})
   const [dadosONG, setDadosONG] = useState(camposONG)
   const [logoArquivo, setLogoArquivo] = useState(null)
   const [logoErro, setLogoErro] = useState('')
@@ -46,6 +87,13 @@ function Cadastro() {
   const navigate = useNavigate()
   const location = useLocation()
 
+  function alternarVisibilidadeSenha(chave) {
+    setSenhasVisiveis((anterior) => ({
+      ...anterior,
+      [chave]: !anterior[chave],
+    }))
+  }
+
   function limparErroCampo(nome) {
     setErrosCampos((anterior) => {
       const novosErros = { ...anterior }
@@ -60,6 +108,7 @@ function Cadastro() {
     setSucesso('')
     setErroCEP('')
     setErrosCampos({})
+    setSenhasVisiveis({})
   }
 
   function mostrarErros(novosErros) {
@@ -390,6 +439,29 @@ function Cadastro() {
 
   function campoONG(nome, titulo, placeholder, tipo = 'text', obrigatorio = true, largo = false) {
     const mensagemErro = errosCampos[nome]
+    const ehSenha = tipo === 'password'
+    const visivel = Boolean(senhasVisiveis[`ong_${nome}`])
+    const tipoInput = ehSenha ? (visivel ? 'text' : 'password') : tipo
+    const acaoTexto = visivel
+      ? `Ocultar ${titulo.toLowerCase()}`
+      : `Mostrar ${titulo.toLowerCase()}`
+
+    const inputElement = (
+      <input
+        ref={(element) => {
+          camposRefs.current[nome] = element
+        }}
+        id={nome}
+        name={nome}
+        type={tipoInput}
+        value={dadosONG[nome]}
+        onChange={atualizarCampoONG}
+        placeholder={placeholder}
+        required={obrigatorio}
+        aria-invalid={Boolean(mensagemErro)}
+        className={mensagemErro ? 'cad-input cad-input--invalid' : 'cad-input'}
+      />
+    )
 
     return (
       <div className={largo ? 'cad-field cad-field--full' : 'cad-field'} key={nome}>
@@ -397,20 +469,24 @@ function Cadastro() {
           {titulo}
           {!obrigatorio && <span className="cad-optional">opcional</span>}
         </label>
-        <input
-          ref={(element) => {
-            camposRefs.current[nome] = element
-          }}
-          id={nome}
-          name={nome}
-          type={tipo}
-          value={dadosONG[nome]}
-          onChange={atualizarCampoONG}
-          placeholder={placeholder}
-          required={obrigatorio}
-          aria-invalid={Boolean(mensagemErro)}
-          className={mensagemErro ? 'cad-input cad-input--invalid' : 'cad-input'}
-        />
+
+        {ehSenha ? (
+          <div className="cad-password">
+            {inputElement}
+            <button
+              type="button"
+              className="cad-toggle"
+              onClick={() => alternarVisibilidadeSenha(`ong_${nome}`)}
+              aria-pressed={visivel}
+              aria-label={acaoTexto}
+              title={acaoTexto}
+            >
+              <IconeOlho aberto={visivel} />
+            </button>
+          </div>
+        ) : (
+          inputElement
+        )}
 
         {nome === 'cep' && consultandoCEP && (
           <small className="cad-hint">Consultando CEP...</small>
@@ -429,30 +505,57 @@ function Cadastro() {
 
   function campoAjudante(nome, titulo, valor, alterar, placeholder, tipo = 'text') {
     const mensagemErro = errosCampos[nome]
+    const ehSenha = tipo === 'password'
+    const visivel = Boolean(senhasVisiveis[`aj_${nome}`])
+    const tipoInput = ehSenha ? (visivel ? 'text' : 'password') : tipo
+    const acaoTexto = visivel
+      ? `Ocultar ${titulo.toLowerCase()}`
+      : `Mostrar ${titulo.toLowerCase()}`
+
+    const inputElement = (
+      <input
+        ref={(element) => {
+          camposRefs.current[nome] = element
+        }}
+        id={nome}
+        type={tipoInput}
+        value={valor}
+        onChange={(event) => {
+          alterar(event.target.value)
+          limparErroCampo(nome)
+
+          if (nome === 'senha' || nome === 'confirmarSenha') {
+            limparErroCampo('confirmarSenha')
+          }
+        }}
+        placeholder={placeholder}
+        required
+        aria-invalid={Boolean(mensagemErro)}
+        className={mensagemErro ? 'cad-input cad-input--invalid' : 'cad-input'}
+      />
+    )
 
     return (
       <div className="cad-field">
         <label className="cad-label" htmlFor={nome}>{titulo}</label>
-        <input
-          ref={(element) => {
-            camposRefs.current[nome] = element
-          }}
-          id={nome}
-          type={tipo}
-          value={valor}
-          onChange={(event) => {
-            alterar(event.target.value)
-            limparErroCampo(nome)
 
-            if (nome === 'senha' || nome === 'confirmarSenha') {
-              limparErroCampo('confirmarSenha')
-            }
-          }}
-          placeholder={placeholder}
-          required
-          aria-invalid={Boolean(mensagemErro)}
-          className={mensagemErro ? 'cad-input cad-input--invalid' : 'cad-input'}
-        />
+        {ehSenha ? (
+          <div className="cad-password">
+            {inputElement}
+            <button
+              type="button"
+              className="cad-toggle"
+              onClick={() => alternarVisibilidadeSenha(`aj_${nome}`)}
+              aria-pressed={visivel}
+              aria-label={acaoTexto}
+              title={acaoTexto}
+            >
+              <IconeOlho aberto={visivel} />
+            </button>
+          </div>
+        ) : (
+          inputElement
+        )}
 
         {mensagemErro && (
           <small className="cad-field-error">{mensagemErro}</small>
