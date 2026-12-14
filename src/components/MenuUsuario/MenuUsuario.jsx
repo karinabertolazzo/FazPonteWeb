@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { urlImagem } from '../../utils/campanhasUtils'
 import './MenuUsuario.css'
 
 // Menu do usuário logado (dropdown no cabeçalho).
-function MenuUsuario({ nome, temOng, onSair }) {
+function MenuUsuario({ nome, temOng, logoUrl, onSair }) {
   const [aberto, setAberto] = useState(false)
+  const [logoQuebrada, setLogoQuebrada] = useState(false)
   const raiz = useRef(null)
   const location = useLocation()
 
@@ -12,6 +14,11 @@ function MenuUsuario({ nome, temOng, onSair }) {
   useEffect(() => {
     setAberto(false)
   }, [location.pathname, location.search])
+
+  // Se a logo mudar, tenta carregar de novo.
+  useEffect(() => {
+    setLogoQuebrada(false)
+  }, [logoUrl])
 
   // Fecha ao clicar fora ou apertar Esc.
   useEffect(() => {
@@ -38,6 +45,7 @@ function MenuUsuario({ nome, temOng, onSair }) {
 
   const rotulo = nome || (temOng ? 'Minha ONG' : 'Minha conta')
   const inicial = rotulo.trim().charAt(0).toUpperCase()
+  const mostrarLogo = Boolean(logoUrl) && !logoQuebrada
 
   return (
     <div className="menu-usuario" ref={raiz}>
@@ -48,8 +56,19 @@ function MenuUsuario({ nome, temOng, onSair }) {
         aria-haspopup="menu"
         aria-expanded={aberto}
       >
-        <span className="menu-usuario-avatar" aria-hidden="true">
-          {inicial}
+        <span
+          className={`menu-usuario-avatar ${mostrarLogo ? 'tem-logo' : ''}`}
+          aria-hidden="true"
+        >
+          {mostrarLogo ? (
+            <img
+              src={urlImagem(logoUrl)}
+              alt=""
+              onError={() => setLogoQuebrada(true)}
+            />
+          ) : (
+            inicial
+          )}
         </span>
         <span className="menu-usuario-nome">{rotulo}</span>
         <span

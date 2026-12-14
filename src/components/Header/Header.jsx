@@ -9,6 +9,7 @@ function Header() {
     Boolean(localStorage.getItem('token'))
   )
   const [nomeOng, setNomeOng] = useState('')
+  const [logoOng, setLogoOng] = useState('')
 
   const location = useLocation()
   const navigate = useNavigate()
@@ -21,6 +22,7 @@ function Header() {
     localStorage.removeItem('ongId')
     setLogado(false)
     setNomeOng('')
+    setLogoOng('')
   }
 
   function sair() {
@@ -33,7 +35,7 @@ function Header() {
     setLogado(Boolean(localStorage.getItem('token')))
   }, [location.pathname])
 
-  // Busca o nome da ONG para mostrar no menu.
+  // Busca o nome e a logo da ONG para mostrar no menu.
   useEffect(() => {
     if (!logado || !temOng) return
 
@@ -42,7 +44,10 @@ function Header() {
     api
       .get('/ongs/minha')
       .then((resposta) => {
-        if (ativo) setNomeOng(resposta.data?.nome || '')
+        if (ativo) {
+          setNomeOng(resposta.data?.nome || '')
+          setLogoOng(resposta.data?.logoUrl || '')
+        }
       })
       .catch((error) => {
         // Token vencido: encerra a sessão.
@@ -73,7 +78,12 @@ function Header() {
 
       <div className="header-actions">
         {logado ? (
-          <MenuUsuario nome={nomeOng} temOng={temOng} onSair={sair} />
+          <MenuUsuario
+            nome={nomeOng}
+            logoUrl={logoOng}
+            temOng={temOng}
+            onSair={sair}
+          />
         ) : (
           <>
             <Link to="/login" className="login-link">

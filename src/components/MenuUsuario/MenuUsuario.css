@@ -39,6 +39,11 @@
   overflow: hidden;
 }
 
+.menu-usuario-avatar.tem-logo {
+  border: 1px solid #eadfd3;
+  background: #fff;
+}
+
 .menu-usuario-avatar img {
   display: block;
   width: 100%;
