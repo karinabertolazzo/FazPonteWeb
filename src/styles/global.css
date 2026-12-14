@@ -1,7 +1,7 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap');
 
 :root {
+  color-scheme: light only;
   font-family: 'Nunito Sans', sans-serif;
   color: #29243b;
   background: #ffffff;
@@ -22,13 +22,17 @@
 }
 
 html {
+  color-scheme: light only;
   scroll-behavior: smooth;
 }
 
 body {
+  color-scheme: light only;
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: #ffffff;
+  color: var(--texto);
 }
 
 button,
@@ -36,6 +40,7 @@ input,
 textarea,
 select {
   font: inherit;
+  color-scheme: light only;
 }
 
 button,
@@ -125,7 +130,7 @@ img {
   border-radius: 30px;
   background:
     radial-gradient(circle at 30% 30%, #ffffff 0%, transparent 35%),
-    linear-gradient(135deg, #f28a32, #6336a5);
+    linear-gradient(135deg, var(--laranja), var(--roxo));
 }
 
 .hero-image-content {
@@ -215,16 +220,14 @@ img {
   line-height: 1.5;
 }
 
-
-
 .map-section {
   padding: 75px 7%;
-  background: #faf9fc;
+  background: var(--fundo);
   text-align: center;
 }
 
 .map-section > span {
-  color: #f28a32;
+  color: var(--laranja);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -232,14 +235,14 @@ img {
 
 .map-section h2 {
   margin: 15px 0 10px;
-  color: #43236f;
+  color: var(--roxo-escuro);
   font-family: 'Poppins', sans-serif;
   font-size: 30px;
 }
 
 .map-section > p {
   margin-bottom: 35px;
-  color: #777286;
+  color: var(--texto-suave);
   font-size: 17px;
   line-height: 1.6;
 }
@@ -253,7 +256,6 @@ img {
     font-size: 25px;
   }
 }
-
 
 @media (max-width: 1000px) {
   .opportunities-grid {
