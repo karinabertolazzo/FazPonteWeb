@@ -591,4 +591,13 @@
   .contato-row-2 {
     grid-template-columns: 1fr;
   }
+
+  /* CELULAR: palavra só de contorno fica com preenchimento sólido,
+   para continuar legível mesmo com o modo escuro do navegador */
+@media (max-width: 650px) {
+  .contato-ong-cta h2 span {
+    color: #ffffff;
+    -webkit-text-stroke: 0;
+  }
+}
 }
