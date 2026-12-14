@@ -785,3 +785,21 @@
     grid-row: 2;
   }
 }
+
+/* ---------- Prévia da imagem escolhida e aviso de cartinhas ---------- */
+
+.cc-imagem-previa {
+  display: block;
+  width: 100%;
+  height: 180px;
+  margin-top: 10px;
+  border: 1px solid var(--cc-line);
+  border-radius: 10px;
+  background: var(--cc-field);
+  object-fit: contain;
+}
+
+.cc-hint--ok {
+  color: var(--cc-success);
+  font-weight: 700;
+}

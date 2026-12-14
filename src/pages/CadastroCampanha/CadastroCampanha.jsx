@@ -861,6 +861,13 @@ function CadastroCampanha() {
                       ref={inputImagem}
                       onChange={escolherImagem}
                     />
+                    {(previaImagem || dados.imagemUrl) && (
+                      <img
+                        className="cc-imagem-previa"
+                        src={previaImagem || urlImagem(dados.imagemUrl)}
+                        alt="Imagem escolhida para a campanha"
+                      />
+                    )}
                     <p className="cc-hint">
                       {arquivoImagem
                         ? arquivoImagem.name
@@ -997,6 +1004,17 @@ function CadastroCampanha() {
                       <p className="cc-hint">
                         Selecione uma ou mais imagens (JPG, PNG ou WebP, até 5 MB cada). Na imagem, use só o primeiro nome e a idade da pessoa atendida — sem sobrenome, endereço ou foto.
                       </p>
+
+                      {cartinhasRascunho.length > 0 && (
+                        <p className="cc-hint cc-hint--ok">
+                          {cartinhasRascunho.length}{' '}
+                          {cartinhasRascunho.length === 1
+                            ? 'imagem adicionada'
+                            : 'imagens adicionadas'}{' '}
+                          (veja abaixo). Você pode escolher mais imagens se
+                          quiser.
+                        </p>
+                      )}
 
                       {cartinhasRascunho.length > 0 && (
                         <div className="cc-cartinhas-lista">
