@@ -1,6 +1,8 @@
+
 .fp-footer {
   width: 100%;
-  color: #ffffff;
+  color: #fff;
+  background: #140f0c;
 }
 
 .fp-footer *,
@@ -9,123 +11,218 @@
   box-sizing: border-box;
 }
 
-/* Bloco escuro */
 .fp-footer-base {
-  background: #140f0c;
-  padding: 56px 7% 28px;
+  width: 100%;
+  padding: 42px 7% 20px;
 }
 
-.fp-footer-grid {
+.fp-footer-content {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
-  gap: 36px;
-  padding-bottom: 40px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* MARCA */
+
+.fp-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .fp-footer-logo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: #ffffff;
-  font-size: 1.05rem;
+  gap: 9px;
+  color: #fff;
+  font-size: 1.35rem;
   font-weight: 800;
   text-decoration: none;
   margin-bottom: 12px;
 }
 
-.fp-footer-logo span:first-child {
+.fp-footer-logo-icon {
   color: #f07832;
+  font-size: 1.7rem;
+  line-height: 1;
 }
 
 .fp-footer-brand p {
-  margin: 0 0 18px;
-  max-width: 280px;
-  color: rgba(255, 255, 255, 0.66);
-  font-size: 0.8rem;
-  line-height: 1.55;
+  max-width: 320px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.88rem;
+  line-height: 1.7;
 }
 
-.fp-footer-sociais {
-  display: flex;
-  gap: 10px;
-}
+/* CONTATOS */
 
-.fp-footer-sociais a {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-
-.fp-footer-sociais a:hover {
-  border-color: #f07832;
-  color: #f07832;
-}
-
-.fp-footer-col {
+.fp-footer-contact {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.fp-footer-contact h3,
+.fp-footer-social h3 {
+  margin: 5px 0 8px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.fp-footer-contact a,
+.fp-footer-location {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
-}
-
-.fp-footer-col h3 {
-  margin: 0 0 4px;
-  color: rgba(255, 255, 255, 0.52);
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
-
-.fp-footer-col a,
-.fp-footer-col span {
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.85rem;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
-.fp-footer-col a:hover {
+.fp-footer-contact a:hover {
   color: #f07832;
 }
 
-.fp-footer-ajuda {
-  margin-top: 4px;
-  color: #f07832 !important;
-  font-size: 0.72rem !important;
-  font-weight: 800;
-  letter-spacing: 0.6px;
+.fp-contact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  color: #f07832;
+  font-size: 1.05rem;
+  flex-shrink: 0;
 }
+
+/* WHATSAPP */
+
+.fp-whatsapp-icon {
+  width: 19px;
+  height: 19px;
+  color: #f07832;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.fp-footer-contact a:hover .fp-whatsapp-icon {
+  transform: scale(1.1);
+}
+
+/* REDES SOCIAIS */
+
+.fp-footer-social {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.fp-footer-social-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fp-footer-social-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  color: #fff;
+  transition: all 0.2s ease;
+}
+
+.fp-footer-social-links a:hover {
+  color: #f07832;
+  border-color: #f07832;
+  transform: translateY(-3px);
+}
+
+.fp-footer-social-links svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* RODAPÉ INFERIOR */
 
 .fp-footer-bottom {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  align-items: center;
   flex-wrap: wrap;
+  gap: 12px;
   padding-top: 20px;
   color: rgba(255, 255, 255, 0.45);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
+.fp-footer-bottom span:first-child {
+  color: #f07832;
+  font-weight: 600;
+}
+
+/* TABLETS */
+
 @media (max-width: 900px) {
-  .fp-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .fp-footer-content {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 32px;
+  }
+
+  .fp-footer-social {
+    grid-column: 2;
   }
 }
 
-@media (max-width: 600px) {
-  .fp-footer-grid {
+/* CELULARES */
+
+@media (max-width: 760px) {
+  .fp-footer-base {
+    padding: 32px 6% 18px;
+  }
+
+  .fp-footer-content {
     grid-template-columns: 1fr;
     gap: 28px;
+  }
+
+  .fp-footer-social {
+    grid-column: auto;
+  }
+
+  .fp-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* TELAS PEQUENAS */
+
+@media (max-width: 380px) {
+  .fp-footer-logo {
+    font-size: 1.2rem;
+  }
+
+  .fp-footer-brand p {
+    font-size: 0.82rem;
+  }
+
+  .fp-footer-bottom {
+    font-size: 0.7rem;
+  }
+
+  .fp-footer-social-links {
+    gap: 10px;
   }
 }
