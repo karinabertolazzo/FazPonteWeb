@@ -23,6 +23,7 @@ function normalizarTextoSemAcento(texto) {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .trim()
 }
 
 function extrairLista(bruto, chaveAlternativa) {
@@ -34,8 +35,9 @@ function extrairLista(bruto, chaveAlternativa) {
   return []
 }
 
-function contarCampanhasPorOng(listaCampanhas) {
-  const mapa = new Map()
+function montarMapaCampanhasPorOng(listaCampanhas) {
+  const mapaContagem = new Map()
+  const mapaTextos = new Map()
 
   listaCampanhas.forEach((campanha) => {
     if (!campanha || typeof campanha !== 'object') return
@@ -48,10 +50,23 @@ function contarCampanhasPorOng(listaCampanhas) {
 
     if (rawOngId == null || rawOngId === '') return
     const chave = String(rawOngId)
-    mapa.set(chave, (mapa.get(chave) || 0) + 1)
+
+    mapaContagem.set(chave, (mapaContagem.get(chave) || 0) + 1)
+
+    const textoCampanha = [
+      campanha.titulo,
+      campanha.descricao,
+      campanha.tipoCampanha,
+      campanha.categoria,
+    ]
+      .filter(Boolean)
+      .join(' ')
+
+    const anterior = mapaTextos.get(chave) || ''
+    mapaTextos.set(chave, `${anterior} ${textoCampanha}`)
   })
 
-  return mapa
+  return { mapaContagem, mapaTextos }
 }
 
 function ONGs() {
@@ -98,12 +113,19 @@ function ONGs() {
 
         const listaOngs = extrairLista(respOngs.data, 'ongs')
         const listaCampanhas = extrairLista(respCampanhas.data, 'campanhas')
-        const contagemPorOng = contarCampanhasPorOng(listaCampanhas)
+        const { mapaContagem, mapaTextos } =
+          montarMapaCampanhasPorOng(listaCampanhas)
 
         const normalizadas = listaOngs.map((item, idx) => {
           const chaveId = item?.id != null ? String(item.id) : ''
-          const qtdCampanhas = chaveId ? contagemPorOng.get(chaveId) || 0 : 0
-          return normalizarOngApi(item, idx, qtdCampanhas)
+          const qtdCampanhas = chaveId ? mapaContagem.get(chaveId) || 0 : 0
+          const textoCampanhas = chaveId ? mapaTextos.get(chaveId) || '' : ''
+          const base = normalizarOngApi(item, idx, qtdCampanhas)
+
+          return {
+            ...base,
+            textoCampanhas,
+          }
         })
 
         setOngs(normalizadas)
@@ -163,18 +185,35 @@ function ONGs() {
     const termoCidade = normalizarTextoSemAcento(cidadeFiltro)
     const termoCausa = normalizarTextoSemAcento(causaAtiva)
 
+    const palavrasChaveCausa = termoCausa
+      .split(/\s+/)
+      .filter(
+        (palavra) =>
+          palavra.length > 3 &&
+          !['para', 'com', 'de', 'da', 'do', 'das', 'dos'].includes(palavra)
+      )
+
     const lista = ongs.filter((ong) => {
       if (causaAtiva !== 'Todas') {
-        const causaOng = normalizarTextoSemAcento(ong.causa)
-        const descOng = normalizarTextoSemAcento(ong.descricao)
-        if (!causaOng.includes(termoCausa) && !descOng.includes(termoCausa)) {
+        const baseTexto = normalizarTextoSemAcento(
+          `${ong.causa || ''} ${ong.descricao || ''} ${ong.textoCampanhas || ''}`
+        )
+
+        const bateCausaExata = baseTexto.includes(termoCausa)
+        const batePalavraChave =
+          palavrasChaveCausa.length > 0 &&
+          palavrasChaveCausa.some((palavra) => baseTexto.includes(palavra))
+
+        if (!bateCausaExata && !batePalavraChave) {
           return false
         }
       }
+
       if (termoCidade) {
         const cidadeOng = normalizarTextoSemAcento(ong.cidade)
         if (!cidadeOng.includes(termoCidade)) return false
       }
+
       if (termoNome) {
         const nomeOng = normalizarTextoSemAcento(ong.nome)
         const descOng = normalizarTextoSemAcento(ong.descricao)
@@ -182,6 +221,7 @@ function ONGs() {
           return false
         }
       }
+
       return true
     })
 
@@ -232,7 +272,10 @@ function ONGs() {
                 <input
                   type="text"
                   value={buscaNome}
-                  onChange={(e) => setBuscaNome(e.target.value)}
+                  onChange={(e) => {
+                    setBuscaNome(e.target.value)
+                    setLimiteVisivel(6)
+                  }}
                   placeholder="Busque uma ONG pelo nome"
                   aria-label="Busque uma ONG pelo nome"
                 />
@@ -243,7 +286,10 @@ function ONGs() {
                 <input
                   type="text"
                   value={cidadeFiltro}
-                  onChange={(e) => setCidadeFiltro(e.target.value)}
+                  onChange={(e) => {
+                    setCidadeFiltro(e.target.value)
+                    setLimiteVisivel(6)
+                  }}
                   placeholder="Todas as cidades"
                   aria-label="Filtrar por cidade"
                 />
@@ -363,6 +409,7 @@ function ONGs() {
                     setBuscaNome('')
                     setCidadeFiltro('')
                     setCausaAtiva('Todas')
+                    setLimiteVisivel(6)
                   }}
                 >
                   Limpar filtros
