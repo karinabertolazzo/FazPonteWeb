@@ -19,32 +19,32 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  min-height: 78px;
+  gap: 20px;
+  min-height: 88px;
   padding: 0 7%;
   box-sizing: border-box;
 }
 
+/* ---------- Logo ---------- */
+
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  color: #191919;
-  font-family: 'Poppins', sans-serif;
-  font-size: 25px;
-  font-weight: 800;
+  justify-content: flex-start;
+  flex-shrink: 0;
   text-decoration: none;
   white-space: nowrap;
+  margin-right: 12px;
 }
 
-.logo strong {
-  color: #f07832;
-}
-
-.logo-icon {
-  color: #f07832;
-  font-size: 35px;
-  line-height: 1;
+.logo img {
+  display: block;
+  width: auto;
+  height: 92px;
+  max-width: 300px;
+  object-fit: contain;
+  object-position: left center;
+  mix-blend-mode: multiply;
 }
 
 /* ---------- Navegação ---------- */
@@ -210,17 +210,18 @@ button.login-link {
 
 @media (max-width: 900px) {
   .header-inner {
-    min-height: 68px;
+    min-height: 78px;
     padding: 0 5%;
     gap: 12px;
   }
 
   .logo {
-    font-size: 22px;
+    margin-right: 0;
   }
 
-  .logo-icon {
-    font-size: 30px;
+  .logo img {
+    height: 72px;
+    max-width: 230px;
   }
 
   .header-toggle {
@@ -274,7 +275,15 @@ button.login-link {
 }
 
 @media (max-width: 560px) {
-  /* Cabe melhor: só a logo/inicial no avatar, sem o nome da ONG. */
+  .header-inner {
+    min-height: 70px;
+  }
+
+  .logo img {
+    height: 60px;
+    max-width: 190px;
+  }
+
   .header-actions .menu-usuario-nome {
     display: none;
   }

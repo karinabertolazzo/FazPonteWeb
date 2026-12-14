@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import MenuUsuario from '../MenuUsuario/MenuUsuario'
+import logoFazPonte from '../../assets/logo5.png'
 import './Header.css'
 
 const classeLink = ({ isActive }) => (isActive ? 'is-active' : '')
@@ -34,17 +36,14 @@ function Header() {
     navigate('/')
   }
 
-  // Atualiza o estado de login a cada troca de página.
   useEffect(() => {
     setLogado(Boolean(localStorage.getItem('token')))
   }, [location.pathname])
 
-  // Fecha o menu do celular ao trocar de página.
   useEffect(() => {
     setMenuAberto(false)
   }, [location.pathname])
 
-  // Fecha o menu do celular com a tecla Esc.
   useEffect(() => {
     if (!menuAberto) return
 
@@ -56,7 +55,6 @@ function Header() {
     return () => window.removeEventListener('keydown', aoTeclar)
   }, [menuAberto])
 
-  // Mostra uma sombra no cabeçalho quando a página rola.
   useEffect(() => {
     function aoRolar() {
       setRolou(window.scrollY > 8)
@@ -67,7 +65,6 @@ function Header() {
     return () => window.removeEventListener('scroll', aoRolar)
   }, [])
 
-  // Busca o nome e a logo da ONG para mostrar no menu.
   useEffect(() => {
     if (!logado || !temOng) return
 
@@ -82,7 +79,6 @@ function Header() {
         }
       })
       .catch((error) => {
-        // Token vencido: encerra a sessão.
         if (ativo && error.response?.status === 401) {
           limparSessao()
         }
@@ -96,9 +92,8 @@ function Header() {
   return (
     <header className={`header ${rolou ? 'is-rolou' : ''}`}>
       <div className="header-inner">
-        <Link to="/" className="logo">
-          <span className="logo-icon">♡</span>
-          <span>Faz<strong>Ponte</strong></span>
+        <Link to="/" className="logo" aria-label="FazPonte - Início">
+          <img src={logoFazPonte} alt="FazPonte" />
         </Link>
 
         <nav
