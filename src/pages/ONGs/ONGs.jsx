@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import api from '../../services/api'
-import { ONGS_MOCADAS, normalizarOngApi } from '../../utils/ongsUtils'
+import { normalizarOngApi } from '../../utils/ongsUtils'
 import './ONGs.css'
 
 const CAUSAS_FILTRO = [
@@ -25,8 +25,37 @@ function normalizarTextoSemAcento(texto) {
     .replace(/[\u0300-\u036f]/g, '')
 }
 
+function extrairLista(bruto, chaveAlternativa) {
+  if (Array.isArray(bruto)) return bruto
+  if (Array.isArray(bruto?.data)) return bruto.data
+  if (chaveAlternativa && Array.isArray(bruto?.[chaveAlternativa])) {
+    return bruto[chaveAlternativa]
+  }
+  return []
+}
+
+function contarCampanhasPorOng(listaCampanhas) {
+  const mapa = new Map()
+
+  listaCampanhas.forEach((campanha) => {
+    if (!campanha || typeof campanha !== 'object') return
+    const rawOngId =
+      campanha.ongId ??
+      campanha.idOng ??
+      campanha.ong?.id ??
+      campanha.organizacaoId ??
+      null
+
+    if (rawOngId == null || rawOngId === '') return
+    const chave = String(rawOngId)
+    mapa.set(chave, (mapa.get(chave) || 0) + 1)
+  })
+
+  return mapa
+}
+
 function ONGs() {
-  const [ongs, setOngs] = useState(ONGS_MOCADAS)
+  const [ongs, setOngs] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
 
@@ -53,49 +82,48 @@ function ONGs() {
   useEffect(() => {
     let ativo = true
 
-    async function buscarONGs() {
+    async function buscarONGsECampanhas() {
       try {
         setCarregando(true)
         setErro('')
-        const resposta = await api.get('/ongs')
-        const bruto = resposta.data
-        const listaApi = Array.isArray(bruto)
-          ? bruto
-          : Array.isArray(bruto?.data)
-          ? bruto.data
-          : Array.isArray(bruto?.ongs)
-          ? bruto.ongs
-          : []
+
+        const [respOngs, respCampanhas] = await Promise.all([
+          api.get('/ongs'),
+          api.get('/campanhas').catch(() => ({ data: [] })),
+        ])
 
         if (!ativo) return
 
-        const normalizadas = listaApi.map((item, idx) =>
-          normalizarOngApi(item, idx)
-        )
+        const listaOngs = extrairLista(respOngs.data, 'ongs')
+        const listaCampanhas = extrairLista(respCampanhas.data, 'campanhas')
+        const contagemPorOng = contarCampanhasPorOng(listaCampanhas)
 
-        setOngs([...normalizadas, ...ONGS_MOCADAS])
+        const normalizadas = listaOngs.map((item, idx) => {
+          const chaveId = item?.id != null ? String(item.id) : ''
+          const qtdCampanhas = chaveId ? contagemPorOng.get(chaveId) || 0 : 0
+          return normalizarOngApi(item, idx, qtdCampanhas)
+        })
+
+        setOngs(normalizadas)
       } catch {
         if (ativo) {
-          setOngs(ONGS_MOCADAS)
-          setErro('Exibindo ONGs disponíveis enquanto a API não responde.')
+          setOngs([])
+          setErro('Não foi possível carregar as ONGs no momento.')
         }
       } finally {
         if (ativo) setCarregando(false)
       }
     }
 
-    buscarONGs()
+    buscarONGsECampanhas()
     return () => {
       ativo = false
     }
   }, [])
 
   const ongDestaque = useMemo(() => {
-    return (
-      ongs.find((o) => o.destaque) ||
-      ongs.find((o) => o.id === 'mock-casa-esperanca') ||
-      ongs[0]
-    )
+    if (ongs.length === 0) return null
+    return ongs.find((o) => o.destaque) || ongs[0]
   }, [ongs])
 
   const cidadesUnicas = useMemo(() => {
@@ -106,8 +134,8 @@ function ONGs() {
     return Array.from(setCidades)
   }, [ongs])
 
-  const totalOrganizacoes = 80 + ongs.length
-  const totalCidades = Math.max(14, cidadesUnicas.length + 8)
+  const totalOrganizacoes = ongs.length
+  const totalCidades = cidadesUnicas.length
 
   const ongsFiltradas = useMemo(() => {
     const termoNome = normalizarTextoSemAcento(buscaNome)
@@ -162,7 +190,9 @@ function ONGs() {
         <section className="ongs-hero">
           <div className="ongs-hero-inner">
             <span className="ongs-eyebrow">
-              {totalOrganizacoes} ORGANIZAÇÕES • {totalCidades} CIDADES
+              {totalOrganizacoes}{' '}
+              {totalOrganizacoes === 1 ? 'ORGANIZAÇÃO' : 'ORGANIZAÇÕES'} •{' '}
+              {totalCidades} {totalCidades === 1 ? 'CIDADE' : 'CIDADES'}
             </span>
 
             <h1
@@ -203,7 +233,11 @@ function ONGs() {
               </button>
             </form>
 
-            <div className="ongs-category-chips" role="tablist" aria-label="Temas de campanha">
+            <div
+              className="ongs-category-chips"
+              role="tablist"
+              aria-label="Temas de campanha"
+            >
               {CAUSAS_FILTRO.map((causa) => (
                 <button
                   key={causa}
@@ -236,7 +270,9 @@ function ONGs() {
                   {ongDestaque.nome} <span className="ongs-verified-dot">✓</span>
                 </h2>
 
-                <p className="ongs-featured-desc">{ongDestaque.descricao}</p>
+                {ongDestaque.descricao && (
+                  <p className="ongs-featured-desc">{ongDestaque.descricao}</p>
+                )}
 
                 <div className="ongs-featured-stats">
                   <div>
@@ -250,15 +286,17 @@ function ONGs() {
                 </Link>
               </div>
 
-              <div className="ongs-featured-media">
-                <img
-                  src={ongDestaque.imagem}
-                  alt={ongDestaque.nome}
-                  className={ongDestaque.isLogo ? 'is-logo' : ''}
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
+              {ongDestaque.imagem && (
+                <div className="ongs-featured-media">
+                  <img
+                    src={ongDestaque.imagem}
+                    alt={ongDestaque.nome}
+                    className={ongDestaque.isLogo ? 'is-logo' : ''}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -289,20 +327,26 @@ function ONGs() {
 
           {carregando ? (
             <p className="ongs-status-msg">Carregando ONGs...</p>
+          ) : erro ? (
+            <div className="ongs-empty-box">
+              <p>{erro}</p>
+            </div>
           ) : ongsExibidas.length === 0 ? (
             <div className="ongs-empty-box">
-              <p>Nenhuma ONG encontrada com os filtros selecionados.</p>
-              <button
-                type="button"
-                className="ongs-clear-btn"
-                onClick={() => {
-                  setBuscaNome('')
-                  setCidadeFiltro('')
-                  setCausaAtiva('Todas')
-                }}
-              >
-                Limpar filtros
-              </button>
+              <p>Nenhuma ONG encontrada.</p>
+              {(buscaNome || cidadeFiltro || causaAtiva !== 'Todas') && (
+                <button
+                  type="button"
+                  className="ongs-clear-btn"
+                  onClick={() => {
+                    setBuscaNome('')
+                    setCidadeFiltro('')
+                    setCausaAtiva('Todas')
+                  }}
+                >
+                  Limpar filtros
+                </button>
+              )}
             </div>
           ) : (
             <>
@@ -314,14 +358,22 @@ function ONGs() {
                     className="ong-directory-card"
                   >
                     <div className="ong-directory-media">
-                      <img
-                        src={ong.imagem}
-                        alt={ong.nome}
-                        className={ong.isLogo ? 'is-logo' : ''}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <span className="ong-directory-tag">{ong.causa}</span>
+                      {ong.imagem ? (
+                        <img
+                          src={ong.imagem}
+                          alt={ong.nome}
+                          className={ong.isLogo ? 'is-logo' : ''}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="ong-directory-placeholder" aria-hidden="true">
+                          {ong.iniciais}
+                        </div>
+                      )}
+                      {ong.causa && (
+                        <span className="ong-directory-tag">{ong.causa}</span>
+                      )}
                     </div>
 
                     <div className="ong-directory-body">
@@ -333,11 +385,15 @@ function ONGs() {
                         {ong.nome} <span className="ong-inline-check">✓</span>
                       </h3>
 
-                      <p className="ong-directory-city">
-                        <span aria-hidden="true">📍</span> {ong.cidade}
-                      </p>
+                      {ong.cidade && (
+                        <p className="ong-directory-city">
+                          <span aria-hidden="true">📍</span> {ong.cidade}
+                        </p>
+                      )}
 
-                      <p className="ong-directory-desc">{ong.descricao}</p>
+                      {ong.descricao && (
+                        <p className="ong-directory-desc">{ong.descricao}</p>
+                      )}
 
                       <div className="ong-directory-footer">
                         <span>📋 {ong.campanhasCount} campanhas</span>
@@ -363,8 +419,6 @@ function ONGs() {
               )}
             </>
           )}
-
-          {erro && <p className="ongs-subtle-note">{erro}</p>}
         </section>
 
         {/* 4. FAIXA LARANJA INFERIOR */}

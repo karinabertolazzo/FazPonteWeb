@@ -35,11 +35,14 @@
   font-size: 0.78rem;
   font-weight: 700;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, transform 0.2s ease;
+  display: inline-flex;
+  align-items: center;
 }
 
 .fp-ong-breadcrumb:hover {
   color: #f07832;
+  transform: translateX(-2px);
 }
 
 .fp-ong-badge-topo {
@@ -69,6 +72,12 @@
   object-fit: cover;
   object-position: center 25%;
   opacity: 0.38;
+  transition: transform 0.45s ease, opacity 0.35s ease;
+}
+
+.fp-ong-hero:hover .fp-ong-hero-img {
+  transform: scale(1.03);
+  opacity: 0.46;
 }
 
 .fp-ong-hero-overlay {
@@ -106,6 +115,13 @@
   line-height: 0.96;
   text-transform: uppercase;
   color: #ffffff;
+  transition: color 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+}
+
+.fp-ong-titulo:hover {
+  color: #f07832;
+  transform: translateY(-2px);
 }
 
 .fp-ong-subtitulo {
@@ -142,6 +158,17 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.fp-ong-stat-item {
+  padding: 10px 14px;
+  border-radius: 12px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.fp-ong-stat-item:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+}
+
 .fp-ong-stat-item span {
   display: block;
   color: #77716a;
@@ -158,6 +185,11 @@
   font-size: clamp(1.8rem, 3vw, 2.4rem);
   line-height: 1;
   color: #191919;
+  transition: color 0.2s ease;
+}
+
+.fp-ong-stat-item:hover strong {
+  color: #f07832;
 }
 
 /* 4. Conheça nossa história + Card lateral */
@@ -198,6 +230,22 @@
   color: #f07832;
 }
 
+.fp-ong-historia-texto h2 {
+  transition: color 0.25s ease;
+}
+
+.fp-ong-historia-texto h2 span {
+  transition: color 0.25s ease;
+}
+
+.fp-ong-historia-texto h2:hover {
+  color: #f07832;
+}
+
+.fp-ong-historia-texto h2:hover span {
+  color: #191919;
+}
+
 .fp-ong-historia-texto > p {
   margin: 0 0 24px;
   max-width: 620px;
@@ -215,6 +263,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.fp-ong-quote:hover {
+  transform: translateX(4px);
+  background: #ffe6d4;
+  box-shadow: 0 8px 18px rgba(240, 120, 50, 0.14);
 }
 
 .fp-ong-quote span {
@@ -239,6 +294,13 @@
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.04);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.fp-ong-info-card:hover {
+  transform: translateY(-4px);
+  border-color: #f07832;
+  box-shadow: 0 18px 34px rgba(240, 120, 50, 0.16);
 }
 
 .fp-ong-info-header {
@@ -262,6 +324,11 @@
   flex-shrink: 0;
   overflow: hidden;
   box-shadow: 0 6px 14px rgba(240, 120, 50, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.fp-ong-info-card:hover .fp-ong-avatar-quadrado {
+  transform: scale(1.05);
 }
 
 .fp-ong-avatar-quadrado--logo {
@@ -295,6 +362,12 @@
   border-bottom: 1px solid #ece8e0;
 }
 
+.fp-ong-info-lista:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
 .fp-ong-info-lista dt {
   color: #77716a;
   font-size: 0.74rem;
@@ -308,6 +381,11 @@
   font-size: 0.88rem;
   font-weight: 700;
   overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+
+.fp-ong-info-lista > div:hover dd {
+  color: #f07832;
 }
 
 .fp-ong-wpp-btn {
@@ -334,7 +412,7 @@
 
 .fp-ong-wpp-btn:hover {
   background-color: #1ebe5d;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(30, 190, 93, 0.32);
 }
 
@@ -369,6 +447,16 @@
   font-weight: 600;
 }
 
+.fp-ong-campanhas-vazio {
+  background: #ffffff;
+  border: 1px solid #ece8e0;
+  border-radius: 16px;
+  padding: 36px 24px;
+  text-align: center;
+  color: #6b655f;
+  font-size: 0.88rem;
+}
+
 .fp-ong-campanhas-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -383,12 +471,22 @@
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.04);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.fp-ong-camp-card:hover {
+  transform: translateY(-5px);
+  border-color: #f07832;
+  box-shadow:
+    0 22px 32px -4px rgba(196, 62, 6, 0.35),
+    0 10px 18px -2px rgba(240, 120, 50, 0.25);
 }
 
 .fp-ong-camp-media {
   position: relative;
   height: 190px;
   background: #e5ddd2;
+  overflow: hidden;
 }
 
 .fp-ong-camp-media img {
@@ -396,6 +494,29 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.3s ease;
+}
+
+.fp-ong-camp-card:hover .fp-ong-camp-media img {
+  transform: scale(1.04);
+}
+
+.fp-ong-camp-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f07832 0%, #ff9a5a 100%);
+  color: #ffffff;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: 2.2rem;
+  letter-spacing: 1.5px;
+  transition: transform 0.3s ease;
+}
+
+.fp-ong-camp-card:hover .fp-ong-camp-placeholder {
+  transform: scale(1.04);
 }
 
 .fp-ong-camp-badge {
@@ -469,7 +590,7 @@
 
 .fp-ong-camp-btn:hover {
   background: #d85d1a;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 /* 6. Faixa laranja inferior */
@@ -494,11 +615,22 @@
   line-height: 0.94;
   text-transform: uppercase;
   color: #ffffff;
+  transition: color 0.25s ease;
 }
 
 .fp-ong-cta-inner h2 span {
   color: transparent;
   -webkit-text-stroke: 1.4px #ffffff;
+  transition: color 0.25s ease, -webkit-text-stroke-color 0.25s ease;
+}
+
+.fp-ong-cta-inner h2:hover {
+  color: #191919;
+}
+
+.fp-ong-cta-inner h2:hover span {
+  color: #ffffff;
+  -webkit-text-stroke: 0;
 }
 
 .fp-ong-cta-btn {
@@ -531,6 +663,24 @@
   border-radius: 16px;
   text-align: center;
   font-weight: 700;
+}
+
+.fp-ong-voltar-btn {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #f07832;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.fp-ong-voltar-btn:hover {
+  background: #d85d1a;
+  transform: translateY(-1px);
 }
 
 /* Responsivo */
