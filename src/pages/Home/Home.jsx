@@ -291,7 +291,7 @@ function Home() {
               </h1>
 
               <p>
-                ONGs publicam campanhas. Você escolhe como ajudar — doando,
+                ONGs publicam campanhas. Você escolhe como ajudar: doando,
                 sendo voluntário ou apadrinhando. Tudo em um só lugar.
               </p>
 
