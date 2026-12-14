@@ -797,7 +797,8 @@ textarea.fp-input {
   .fp-campanha-foto {
     width: 240px;
     height: 100%;
-    max-height: 210px;
+    min-height: 100%;
+    aspect-ratio: unset;
     flex: none;
     align-self: stretch;
     object-fit: cover;
@@ -858,7 +859,8 @@ textarea.fp-input {
   .fp-campanha-foto {
     width: 290px;
     height: 100%;
-    max-height: 225px;
+    min-height: 100%;
+    aspect-ratio: unset;
     flex: none;
     align-self: stretch;
     object-fit: cover;
