@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import MapaOngs from '../../components/MapaOngs/MapaOngs'
+import api from '../../services/api'
 import hero1 from '../../assets/hero1.jpg'
 import hero2 from '../../assets/hero2.jpg'
 import jeitodeajudar1 from '../../assets/jeitodeajudar1.jpeg'
@@ -219,27 +220,16 @@ function Home() {
   useEffect(() => {
     const controller = new AbortController()
 
-    const baseUrl = (
-      import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
-    ).replace(/\/$/, '')
-
-    const endpoint = `${baseUrl}/campanhas`
-
     async function buscarCampanhas() {
       try {
         setCarregandoCampanhas(true)
         setErroCampanhas(false)
 
-        const res = await fetch(endpoint, {
+        const resposta = await api.get('/campanhas', {
           signal: controller.signal,
-          headers: { accept: '*/*' },
         })
 
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`)
-        }
-
-        const data = await res.json()
+        const data = resposta?.data
         const listaBruta = Array.isArray(data)
           ? data
           : Array.isArray(data?.data)
@@ -260,7 +250,7 @@ function Home() {
         setCampanhas(normalizadasApi.slice(0, 4))
         setTotalCampanhas(ativasApi.length)
       } catch (err) {
-        if (err.name !== 'AbortError') {
+        if (err?.name !== 'CanceledError' && err?.name !== 'AbortError') {
           setCampanhas([])
           setTotalCampanhas(0)
           setErroCampanhas(true)
