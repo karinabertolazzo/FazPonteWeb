@@ -209,7 +209,90 @@
   text-decoration: underline;
 }
 
-/* Card ONG responsável */
+/* ONG responsável (no topo do banner, clicável) */
+.fp-detalhe-ong-chip {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin-bottom: 18px;
+  padding: 7px 16px 7px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+a.fp-detalhe-ong-chip:hover {
+  border-color: #f07832;
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+a.fp-detalhe-ong-chip:focus-visible {
+  outline: 3px solid #f07832;
+  outline-offset: 3px;
+}
+
+.fp-detalhe-ong-chip-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff0e5;
+  color: #f07832;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  font-size: 1rem;
+}
+
+.fp-detalhe-ong-chip-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #ffffff;
+}
+
+.fp-detalhe-ong-chip-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fp-detalhe-ong-chip-texto small {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.fp-detalhe-ong-chip-texto strong {
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fp-detalhe-ong-chip-seta {
+  flex-shrink: 0;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffb27d;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Card ONG responsável (antigo, não é mais usado na página) */
 .fp-detalhe-ong-box {
   margin-top: 28px;
   padding: 20px 22px;
@@ -580,5 +663,9 @@
 
   .fp-detalhe-hero-overlay {
     padding: 38px 6%;
+  }
+
+  .fp-detalhe-ong-chip-seta {
+    display: none;
   }
 }

@@ -34,6 +34,10 @@ function CampanhaDetalhes() {
   const [erro, setErro] = useState('')
   const [copiado, setCopiado] = useState(false)
   const [simulacaoAberta, setSimulacaoAberta] = useState(false)
+  const [logoOng, setLogoOng] = useState('')
+  const [logoQuebrada, setLogoQuebrada] = useState(false)
+
+  const ongId = campanha?.ongId
 
   useEffect(() => {
     let ativo = true
@@ -64,6 +68,31 @@ function CampanhaDetalhes() {
       ativo = false
     }
   }, [id])
+
+  // Busca a logo da ONG responsável (se não tiver, mostra as iniciais).
+  useEffect(() => {
+    setLogoQuebrada(false)
+
+    if (!ongId) {
+      setLogoOng('')
+      return
+    }
+
+    let ativo = true
+
+    api
+      .get(`/ongs/${ongId}`)
+      .then((resposta) => {
+        if (ativo) setLogoOng(resposta.data?.logoUrl || '')
+      })
+      .catch(() => {
+        if (ativo) setLogoOng('')
+      })
+
+    return () => {
+      ativo = false
+    }
+  }, [ongId])
 
   async function compartilharCampanha() {
     const urlAtual = window.location.href
@@ -131,8 +160,7 @@ function CampanhaDetalhes() {
   const localTexto = formatarLocal(campanha)
   const periodoTexto = formatarPeriodo(campanha)
   const nomeOng = campanha.ongNome || 'Organização parceira'
-  const localOng =
-    [campanha.cidade, campanha.estado].filter(Boolean).join(', ') || localTexto
+  const mostrarLogo = Boolean(logoOng) && !logoQuebrada
   const temCartinhas = campanha.tipoCampanha === 'APADRINHAMENTO_NATAL'
 
   return (
@@ -159,6 +187,43 @@ function CampanhaDetalhes() {
 
           <div className="fp-detalhe-hero-overlay">
             <div className="fp-detalhe-hero-inner">
+              {ongId ? (
+                <Link
+                  to={`/ongs/${ongId}`}
+                  className="fp-detalhe-ong-chip"
+                  aria-label={`Ver o perfil da ONG ${nomeOng}`}
+                >
+                  <span className="fp-detalhe-ong-chip-avatar" aria-hidden="true">
+                    {mostrarLogo ? (
+                      <img
+                        src={urlImagem(logoOng)}
+                        alt=""
+                        onError={() => setLogoQuebrada(true)}
+                      />
+                    ) : (
+                      iniciaisOng(nomeOng)
+                    )}
+                  </span>
+                  <span className="fp-detalhe-ong-chip-texto">
+                    <small>ONG RESPONSÁVEL</small>
+                    <strong>{nomeOng}</strong>
+                  </span>
+                  <span className="fp-detalhe-ong-chip-seta" aria-hidden="true">
+                    Ver perfil ↗
+                  </span>
+                </Link>
+              ) : (
+                <div className="fp-detalhe-ong-chip fp-detalhe-ong-chip--estatico">
+                  <span className="fp-detalhe-ong-chip-avatar" aria-hidden="true">
+                    {iniciaisOng(nomeOng)}
+                  </span>
+                  <span className="fp-detalhe-ong-chip-texto">
+                    <small>ONG RESPONSÁVEL</small>
+                    <strong>{nomeOng}</strong>
+                  </span>
+                </div>
+              )}
+
               <span className="fp-detalhe-hero-tag">
                 ♡ {participacaoTexto.toUpperCase()}
               </span>
@@ -171,7 +236,6 @@ function CampanhaDetalhes() {
 
               <div className="fp-detalhe-hero-meta">
                 {localTexto && <span>📍 {localTexto}</span>}
-                <span>🏢 {nomeOng}</span>
               </div>
             </div>
           </div>
@@ -247,17 +311,6 @@ function CampanhaDetalhes() {
                   </div>
                 )}
               </dl>
-
-              <div className="fp-detalhe-ong-box">
-                <div className="fp-detalhe-ong-avatar" aria-hidden="true">
-                  {iniciaisOng(nomeOng)}
-                </div>
-                <div>
-                  <span className="fp-detalhe-ong-rotulo">ONG RESPONSÁVEL</span>
-                  <h3 className="fp-detalhe-ong-nome">{nomeOng}</h3>
-                  {localOng && <p className="fp-detalhe-ong-local">{localOng}</p>}
-                </div>
-              </div>
             </article>
 
             <aside className="fp-detalhe-sidebar" aria-label="Participar da campanha">
