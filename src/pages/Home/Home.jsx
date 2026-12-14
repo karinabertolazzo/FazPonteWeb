@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../../components/Header/Header'
@@ -22,80 +21,6 @@ const CAUSAS_TICKER = [
   'APADRINHAMENTO DE NATAL',
   'VOLUNTARIADO LOCAL',
   'REDES DE APOIO',
-]
-
-const CAMPANHAS_MOCADAS = [
-  {
-    id: 'mock-natal-amigos-da-rua',
-    origem: 'MOCK',
-    tag: 'APADRINHAMENTO',
-    tipoCampanhaNome: 'APADRINHAMENTO DE NATAL',
-    status: 'ATIVA',
-    ong: 'Amigos da Rua',
-    titulo: 'APADRINHAMENTO DE NATAL',
-    descricao:
-      'Adote uma cartinha de Natal e leve carinho e presentes para quem mais precisa.',
-    participacaoLabel: 'Doação e Voluntariado',
-    cidade: '',
-    endereco: '',
-    modalidade: 'EVENTO_VARIOS_DIAS',
-    dataInicio: '2026-12-01',
-    dataFim: '2026-12-23',
-    imagemPadrao: true,
-  },
-  {
-    id: 'mock-agasalho',
-    origem: 'MOCK',
-    tag: 'AGASALHOS',
-    tipoCampanhaNome: 'CAMPANHA DE AGASALHO',
-    status: 'ATIVA',
-    ong: 'Casa Esperança',
-    titulo: 'CAMPANHA DE AGASALHO',
-    descricao: 'Arrecadação de casacos e cobertores para enfrentar o frio.',
-    participacaoLabel: 'Doação',
-    cidade: '',
-    endereco: '',
-    modalidade: 'EVENTO_VARIOS_DIAS',
-    dataInicio: '2026-12-01',
-    dataFim: '2026-12-29',
-    imagemPadrao: true,
-  },
-  {
-    id: 'mock-quentinhas',
-    origem: 'MOCK',
-    tag: 'QUENTINHAS',
-    tipoCampanhaNome: 'DISTRIBUIÇÃO DE QUENTINHAS',
-    status: 'ATIVA',
-    ong: 'Mãos que Alimentam',
-    titulo: 'DISTRIBUIÇÃO DE QUENTINHAS',
-    descricao:
-      'Preparo e entrega de refeições quentes para pessoas em vulnerabilidade.',
-    participacaoLabel: 'Voluntariado',
-    cidade: '',
-    endereco: '',
-    modalidade: 'EVENTO_VARIOS_DIAS',
-    dataInicio: '2026-12-03',
-    dataFim: '2026-12-28',
-    imagemPadrao: true,
-  },
-  {
-    id: 'mock-cestas',
-    origem: 'MOCK',
-    tag: 'CESTAS BÁSICAS',
-    tipoCampanhaNome: 'DISTRIBUIÇÃO DE CESTAS BÁSICAS',
-    status: 'ATIVA',
-    ong: 'Rede Prato Cheio',
-    titulo: 'DISTRIBUIÇÃO DE CESTAS BÁSICAS',
-    descricao:
-      'Montagem e entrega de cestas básicas para famílias da região.',
-    participacaoLabel: 'Doação e Voluntariado',
-    cidade: '',
-    endereco: '',
-    modalidade: 'EVENTO_VARIOS_DIAS',
-    dataInicio: '2026-12-02',
-    dataFim: '2026-12-22',
-    imagemPadrao: true,
-  },
 ]
 
 const CHIPS_CAMPANHAS = [
@@ -192,17 +117,15 @@ function formatarLocal(campanha) {
 }
 
 function normalizarCampanhaApi(item) {
-  const possuiImagem =
-    typeof item.imagemUrl === 'string' &&
-    item.imagemUrl.trim().length > 0
+  const imagemBruta = String(item.imagemUrl || item.imagem || '').trim()
+  const possuiImagem = imagemBruta.length > 0
 
   return {
-    id: `api-${item.id}`,
-    origem: 'API',
+    id: String(item.id),
     tag: formatarTipoCampanha(item.tipoCampanha),
     tipoCampanhaNome: nomeCompletoTipoCampanha(item.tipoCampanha),
     status: item.status || 'ATIVA',
-    ong: item.ongNome || 'ONG Parceira',
+    ong: item.ongNome || item.ong?.nome || 'ONG Parceira',
     titulo: String(item.titulo || 'CAMPANHA SOLIDÁRIA').toUpperCase(),
     descricao:
       item.descricao || 'Apoie esta campanha social pelo FazPonte.',
@@ -213,28 +136,9 @@ function normalizarCampanhaApi(item) {
     modalidade: item.modalidade || '',
     dataInicio: item.dataInicio || null,
     dataFim: item.dataFim || null,
-    imagem: possuiImagem ? item.imagemUrl : null,
+    imagem: possuiImagem ? imagemBruta : null,
     imagemPadrao: !possuiImagem,
   }
-}
-
-function mesclarCampanhas(campanhasApi) {
-  const combinadas = [...campanhasApi]
-
-  for (const mock of CAMPANHAS_MOCADAS) {
-    if (combinadas.length >= 4) break
-
-    const jaExisteTitulo = combinadas.some(
-      (campanha) =>
-        campanha.titulo.toLowerCase() === mock.titulo.toLowerCase()
-    )
-
-    if (!jaExisteTitulo) {
-      combinadas.push(mock)
-    }
-  }
-
-  return combinadas.slice(0, 4)
 }
 
 function Home() {
@@ -242,9 +146,10 @@ function Home() {
 
   const [busca, setBusca] = useState('')
   const [cidadeFiltro, setCidadeFiltro] = useState('')
-  const [campanhas, setCampanhas] = useState(CAMPANHAS_MOCADAS)
+  const [campanhas, setCampanhas] = useState([])
   const [totalCampanhas, setTotalCampanhas] = useState(0)
   const [carregandoCampanhas, setCarregandoCampanhas] = useState(true)
+  const [erroCampanhas, setErroCampanhas] = useState(false)
 
   const [titulosAlternados, setTitulosAlternados] = useState({
     hero: false,
@@ -275,6 +180,7 @@ function Home() {
     async function buscarCampanhas() {
       try {
         setCarregandoCampanhas(true)
+        setErroCampanhas(false)
 
         const res = await fetch(endpoint, {
           signal: controller.signal,
@@ -286,7 +192,13 @@ function Home() {
         }
 
         const data = await res.json()
-        const listaBruta = Array.isArray(data) ? data : []
+        const listaBruta = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.data)
+          ? data.data
+          : Array.isArray(data?.campanhas)
+          ? data.campanhas
+          : []
 
         const ativasApi = listaBruta.filter(
           (item) =>
@@ -296,12 +208,13 @@ function Home() {
 
         const normalizadasApi = ativasApi.map(normalizarCampanhaApi)
 
-        setCampanhas(mesclarCampanhas(normalizadasApi))
+        setCampanhas(normalizadasApi.slice(0, 4))
         setTotalCampanhas(ativasApi.length)
       } catch (err) {
         if (err.name !== 'AbortError') {
-          setCampanhas(CAMPANHAS_MOCADAS)
+          setCampanhas([])
           setTotalCampanhas(0)
+          setErroCampanhas(true)
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -458,74 +371,78 @@ function Home() {
             </Link>
           </div>
 
-          <div className="campaigns-grid">
-            {campanhas.map((campanha) => (
-              <Link
-                key={campanha.id}
-                to={
-                  campanha.origem === 'API'
-                    ? `/campanhas/${campanha.id.replace('api-', '')}`
-                    : '/campanhas'
-                }
-                className="campaign-card"
-              >
-                <div className="campaign-media">
-                  {campanha.imagemPadrao || !campanha.imagem ? (
-                    <div className="campaign-placeholder">
-                      <span>
-                        {campanha.tipoCampanhaNome ||
-                          campanha.tag ||
-                          campanha.titulo}
-                      </span>
-                    </div>
-                  ) : (
-                    <img
-                      src={campanha.imagem}
-                      alt={`Imagem da campanha ${campanha.titulo}`}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
+          {!carregandoCampanhas && campanhas.length === 0 ? (
+            <p className="campaigns-status">
+              {erroCampanhas
+                ? 'Não foi possível carregar as campanhas no momento.'
+                : 'Nenhuma campanha ativa encontrada no momento.'}
+            </p>
+          ) : (
+            <div className="campaigns-grid">
+              {campanhas.map((campanha) => (
+                <Link
+                  key={campanha.id}
+                  to={`/campanhas/${campanha.id}`}
+                  className="campaign-card"
+                >
+                  <div className="campaign-media">
+                    {campanha.imagemPadrao || !campanha.imagem ? (
+                      <div className="campaign-placeholder">
+                        <span>
+                          {campanha.tipoCampanhaNome ||
+                            campanha.tag ||
+                            campanha.titulo}
+                        </span>
+                      </div>
+                    ) : (
+                      <img
+                        src={campanha.imagem}
+                        alt={`Imagem da campanha ${campanha.titulo}`}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
 
-                  <span className="campaign-badge">
-                    {campanha.tag}
-                  </span>
+                    <span className="campaign-badge">
+                      {campanha.tag}
+                    </span>
 
-                  <span className="campaign-status-pill">
-                    {campanha.status}
-                  </span>
-                </div>
-
-                <div className="campaign-body">
-                  <span className="campaign-ong">
-                    {campanha.ong} • {campanha.origem}
-                  </span>
-
-                  <h3>{campanha.titulo}</h3>
-
-                  <p className="campaign-location">
-                    {campanha.descricao}
-                  </p>
-
-                  <div className="campaign-info-row">
-                    <span>🤝 {campanha.participacaoLabel}</span>
-                  </div>
-
-                  <div className="campaign-info-row">
-                    <span>📍 {formatarLocal(campanha)}</span>
-                  </div>
-
-                  <div className="campaign-footer">
-                    <strong>🗓️ {formatarPeriodo(campanha)}</strong>
-
-                    <span className="campaign-cta">
-                      Participar →
+                    <span className="campaign-status-pill">
+                      {campanha.status}
                     </span>
                   </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+
+                  <div className="campaign-body">
+                    <span className="campaign-ong">
+                      {campanha.ong}
+                    </span>
+
+                    <h3>{campanha.titulo}</h3>
+
+                    <p className="campaign-location">
+                      {campanha.descricao}
+                    </p>
+
+                    <div className="campaign-info-row">
+                      <span>🤝 {campanha.participacaoLabel}</span>
+                    </div>
+
+                    <div className="campaign-info-row">
+                      <span>📍 {formatarLocal(campanha)}</span>
+                    </div>
+
+                    <div className="campaign-footer">
+                      <strong>🗓️ {formatarPeriodo(campanha)}</strong>
+
+                      <span className="campaign-cta">
+                        Participar →
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
 
           {carregandoCampanhas && (
             <p className="campaigns-status">
