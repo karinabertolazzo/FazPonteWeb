@@ -68,6 +68,14 @@ function PainelOng() {
   const [acaoEmAndamento, setAcaoEmAndamento] = useState(null)
   const [logoArquivo, setLogoArquivo] = useState(null)
   const [erroLogo, setErroLogo] = useState('')
+  const [descricoesExpandidas, setDescricoesExpandidas] = useState({})
+
+  function toggleDescricao(id) {
+    setDescricoesExpandidas((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }))
+  }
 
   useEffect(() => {
     carregarDados()
@@ -574,6 +582,7 @@ function PainelOng() {
                     const horario = formatarHorario(campanha)
                     const prazo = formatarPrazoParticipacao(campanha)
                     const ocupada = acaoEmAndamento === campanha.id
+                    const expandida = Boolean(descricoesExpandidas[campanha.id])
 
                     let rotuloStatus = 'Ativa'
                     if (campanha.status !== 'ATIVA') rotuloStatus = 'Desativada'
@@ -604,7 +613,28 @@ function PainelOng() {
                           </div>
 
                           <h3 className="fp-campanha-titulo">{campanha.titulo}</h3>
-                          <p className="fp-campanha-descricao">{campanha.descricao}</p>
+
+                          {campanha.descricao && (
+                            <div className="fp-campanha-descricao-wrap">
+                              <p
+                                className={`fp-campanha-descricao ${
+                                  expandida ? 'is-expandida' : ''
+                                }`}
+                              >
+                                {campanha.descricao}
+                              </p>
+
+                              {campanha.descricao.length > 130 && (
+                                <button
+                                  type="button"
+                                  className="fp-ver-mais-btn"
+                                  onClick={() => toggleDescricao(campanha.id)}
+                                >
+                                  {expandida ? 'Ver menos' : 'Ver mais'}
+                                </button>
+                              )}
+                            </div>
+                          )}
 
                           <div className="fp-campanha-meta">
                             <span>
