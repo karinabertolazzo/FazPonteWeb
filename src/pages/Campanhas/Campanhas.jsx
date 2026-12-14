@@ -269,11 +269,25 @@ function Campanhas() {
     [campanhasFiltradas, limiteVisivel]
   )
 
+  function handleChangeCausaSelect(e) {
+    const valorSelecionado = e.target.value
+    setCausaFiltro(valorSelecionado)
+    if (valorSelecionado) {
+      setTipoFiltro('TODAS')
+      setBusca('')
+    }
+    setLimiteVisivel(12)
+  }
+
   function handleSelecionarCausa(causa) {
-    setCausaFiltro((prev) =>
-      prev === causa ? '' : causa
-    )
-    setBusca('')
+    setCausaFiltro((prev) => {
+      const proximo = prev === causa ? '' : causa
+      if (proximo) {
+        setTipoFiltro('TODAS')
+        setBusca('')
+      }
+      return proximo
+    })
     setLimiteVisivel(12)
 
     const alvo = document.getElementById(
@@ -451,10 +465,7 @@ function Campanhas() {
               <select
                 className="campanhas-pill campanhas-pill-dropdown"
                 value={causaFiltro}
-                onChange={(e) => {
-                  setCausaFiltro(e.target.value)
-                  setLimiteVisivel(12)
-                }}
+                onChange={handleChangeCausaSelect}
                 aria-label="Filtrar por causa"
               >
                 <option value="">Causa</option>
