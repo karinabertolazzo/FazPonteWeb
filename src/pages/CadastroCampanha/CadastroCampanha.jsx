@@ -999,32 +999,25 @@ function CadastroCampanha() {
                       </p>
 
                       {cartinhasRascunho.length > 0 && (
-                        <div style={{ marginTop: '0.75rem', display: 'grid', gap: '0.75rem' }}>
+                        <div className="cc-cartinhas-lista">
                           {cartinhasRascunho.map((item) => (
-                            <div
-                              key={item.idLocal}
-                              style={{
-                                display: 'flex',
-                                gap: '0.75rem',
-                                alignItems: 'flex-start',
-                                padding: '0.75rem',
-                                border: '1px solid rgba(0,0,0,0.12)',
-                                borderRadius: '8px',
-                              }}
-                            >
+                            <div key={item.idLocal} className="cc-cartinha-item">
                               <img
+                                className="cc-cartinha-img"
                                 src={item.previaUrl}
                                 alt={item.titulo || 'Cartinha'}
-                                style={{
-                                  width: '64px',
-                                  height: '64px',
-                                  objectFit: 'cover',
-                                  borderRadius: '6px',
-                                  flexShrink: 0,
-                                }}
                               />
-                              <div style={{ flex: 1, display: 'grid', gap: '0.5rem' }}>
-                                <label className="cc-label">
+
+                              <button
+                                type="button"
+                                className="cc-cartinha-remover"
+                                onClick={() => removerCartinhaItem(item.idLocal)}
+                              >
+                                Remover
+                              </button>
+
+                              <div className="cc-cartinha-campos">
+                                <label className="cc-label cc-label--coluna">
                                   Nome (e idade) de quem escreveu a cartinha
                                   <input
                                     className="cc-input"
@@ -1041,7 +1034,8 @@ function CadastroCampanha() {
                                     required
                                   />
                                 </label>
-                                <label className="cc-label">
+
+                                <label className="cc-label cc-label--coluna">
                                   Sugestão de presente (opcional)
                                   <input
                                     className="cc-input"
@@ -1058,19 +1052,6 @@ function CadastroCampanha() {
                                   />
                                 </label>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => removerCartinhaItem(item.idLocal)}
-                                style={{
-                                  border: 'none',
-                                  background: 'none',
-                                  color: 'inherit',
-                                  textDecoration: 'underline',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                Remover
-                              </button>
                             </div>
                           ))}
                         </div>

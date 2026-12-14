@@ -712,3 +712,76 @@
     justify-content: center;
   }
 }
+
+/* ---------- Cartinhas no formulário ---------- */
+
+.cc-label--coluna {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.cc-cartinhas-lista {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.cc-cartinha-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 14px;
+  border: 1px solid var(--cc-line);
+  border-radius: 12px;
+  background: var(--cc-card);
+}
+
+.cc-cartinha-img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.cc-cartinha-campos {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.cc-cartinha-remover {
+  grid-column: 3;
+  grid-row: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cc-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .cc-cartinha-item {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .cc-cartinha-remover {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .cc-cartinha-campos {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
