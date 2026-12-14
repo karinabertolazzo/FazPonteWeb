@@ -1645,4 +1645,17 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* CELULAR: "MAIS AMOR" laranja e "MENOS DESIGUALDADE" branca sólida,
+   legíveis mesmo com o modo escuro do navegador */
+@media (max-width: 650px) {
+  .causes-overlay h2 {
+    color: #f07832;
+  }
+
+  .causes-overlay h2 span {
+    color: #ffffff;
+    -webkit-text-stroke: 0;
+  }
+}
 }
