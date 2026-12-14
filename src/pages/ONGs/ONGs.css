@@ -281,7 +281,7 @@
 .ongs-featured-media {
   min-height: 360px;
   overflow: hidden;
-  background: #d85d1a;
+  background: #f4f2ec;
 }
 
 .ongs-featured-media img {
@@ -290,6 +290,13 @@
   object-fit: cover;
   object-position: center 25%;
   display: block;
+}
+
+.ongs-featured-media img.is-logo {
+  object-fit: contain;
+  object-position: center;
+  padding: 28px;
+  background: #f4f2ec;
 }
 
 /* 3. GRADE TODAS AS ONGS */
@@ -379,7 +386,8 @@
   position: relative;
   height: 170px;
   overflow: hidden;
-  background: #e5ddd2;
+  background: #f4f2ec;
+  border-bottom: 1px solid #ece8e0;
 }
 
 .ong-directory-media img {
@@ -395,8 +403,8 @@
   height: 100%;
   object-fit: contain;
   object-position: center;
-  padding: 10px;
-  background: #f07832;
+  padding: 16px;
+  background: #f4f2ec;
 }
 
 .ong-directory-placeholder {
