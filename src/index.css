@@ -17,7 +17,7 @@
 
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
-  color-scheme: light only;
+  color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -32,7 +32,7 @@
 
 html,
 body {
-  color-scheme: light only;
+  color-scheme: light dark;
   background: var(--bg);
   color: var(--text);
   margin: 0;
@@ -93,4 +93,35 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+/* Tema escuro do aparelho: o FazPonte mantém sua identidade clara.
+   Declarar este bloco faz o navegador usar estas cores
+   em vez de escurecer o site por conta própria. */
+@media (prefers-color-scheme: dark) {
+  :root,
+  html,
+  body,
+  #root {
+    background: #ffffff;
+    color: #6b6375;
+  }
+
+  .home-container,
+  .home-hero,
+  .home-campaigns,
+  .home-problem,
+  .home-map-wrapper {
+    background-color: #f8f7f3;
+    color: #1e1e1e;
+  }
+
+  .home-ticker,
+  .home-ways,
+  .problem-solution,
+  .home-cause-finder,
+  .mosaic-stat-badge {
+    background-color: #f07832;
+    color: #ffffff;
+  }
 }

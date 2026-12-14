@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap');
 
 :root {
-  color-scheme: light only;
+  color-scheme: light dark;
   font-family: 'Nunito Sans', sans-serif;
   color: #29243b;
   background: #ffffff;
@@ -22,12 +22,12 @@
 }
 
 html {
-  color-scheme: light only;
+  color-scheme: light dark;
   scroll-behavior: smooth;
 }
 
 body {
-  color-scheme: light only;
+  color-scheme: light dark;
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
@@ -294,5 +294,35 @@ img {
 
   .opportunity-card {
     min-height: 190px;
+  }
+}
+
+/* Tema escuro do aparelho: o FazPonte mantém sua identidade clara.
+   Declarar este bloco faz o navegador usar estas cores
+   em vez de escurecer o site por conta própria. */
+@media (prefers-color-scheme: dark) {
+  :root,
+  html,
+  body {
+    background: #ffffff;
+    color: #29243b;
+  }
+
+  .home-container,
+  .home-hero,
+  .home-campaigns,
+  .home-problem,
+  .home-map-wrapper {
+    background-color: #f8f7f3;
+    color: #1e1e1e;
+  }
+
+  .home-ticker,
+  .home-ways,
+  .problem-solution,
+  .home-cause-finder,
+  .mosaic-stat-badge {
+    background-color: #f07832;
+    color: #ffffff;
   }
 }
