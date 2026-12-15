@@ -14,6 +14,7 @@ import CadastroCampanha from '../pages/CadastroCampanha/CadastroCampanha'
 import PainelOng from '../pages/PainelOng/PainelOng'
 import OngDetalhes from '../pages/OngDetalhes/OngDetalhes'
 import MinhasCartinhas from '../pages/MinhasCartinhas/MinhasCartinhas'
+import MeuPerfil from '../pages/MeuPerfil/MeuPerfil'
 
 function AppRoutes() {
   return (
@@ -56,7 +57,14 @@ function AppRoutes() {
             </RotaProtegida>
           }
         />
-
+        <Route
+          path="/meu-perfil"
+          element={
+            <RotaProtegida>
+              <MeuPerfil />
+            </RotaProtegida>
+              }
+        />
         {/* Padrinho: qualquer pessoa logada */}
         <Route
           path="/minhas-cartinhas"

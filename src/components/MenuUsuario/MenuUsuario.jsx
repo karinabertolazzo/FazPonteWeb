@@ -81,7 +81,7 @@ function MenuUsuario({ nome, temOng, logoUrl, onSair }) {
 
       {aberto && (
         <div className="menu-usuario-lista" role="menu">
-          {temOng && (
+          {temOng ? (
             <>
               <span className="menu-usuario-titulo">Área da ONG</span>
 
@@ -103,10 +103,18 @@ function MenuUsuario({ nome, temOng, logoUrl, onSair }) {
 
               <hr />
             </>
+          ) : (
+            <>
+              <span className="menu-usuario-titulo">Minha conta</span>
+
+              <Link to="/meu-perfil" role="menuitem">
+                Meu perfil
+              </Link>
+            </>
           )}
 
           <Link to="/minhas-cartinhas" role="menuitem">
-            Minhas cartinhas Apadrinhadas
+            Minhas cartinhas apadrinhadas
           </Link>
 
           <hr />
